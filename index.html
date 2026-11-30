@@ -1918,6 +1918,7 @@ function describeUpdate(m,u){
   const out=Object.keys(UPD_NUM).filter(k=>u[k]!=null&&u[k]!=="").map(k=>`${L[k]} ${m&&m[k]!=null?f(k,m[k])+" → ":""}${f(k,u[k])}`);
   if(u.colour||u.color) out.push(`“${u.colour||u.color}”`);
   if(u.redlight!=null) out.push(u.redlight?"red light ✓":"no red light");
+  if(u.status&&(!m||m.status!==u.status)) out.push(u.status==="retired"?"retired (removed from your loadouts)":u.status==="wishlist"?"moved to wishlist":"back in use");
   if(u.measured) out.push("weighed ✓"); if(u.condition) out.push(u.condition); if(u.notes) out.push("new notes");
   return out.join(", ");
 }
@@ -2002,7 +2003,7 @@ function renderAIPreview(){
     return `<label class="item" style="flex-direction:row;color:var(--text)"><input type="checkbox" class="ck" data-aiu="${i}" ${m?"checked":"disabled"}>
       <div class="nm"><b>${esc(m?m.name:u.name)}</b><span class="small muted">${m?esc(ch||"no changes"):"Not found in your kit — skipped"}</span></div></label>`;}).join("");
   box.innerHTML=(aiParsed.plain?`<p class="small" style="color:var(--warn)">📋 Read as a plain list. Categories and ratings are guesses from the names (marked est.). Check them, and tap an item later to add weights or look up its ratings.</p>`:"")+(inv.length?`<h3>New items (${inv.length})</h3>${rows}`:"<p class='small muted'>No new items in that reply.</p>")+(updates.length?`<h3>Updates to existing items</h3>${ups}`:"");
-  $("#aiAdd").hidden=!(inv.length||updates.length);
+  $("#aiAdd").hidden=!(inv.length||updates.length); $("#aiAdd").textContent=inv.length?(updates.length?"Add and update selected":"Add selected"):"Apply updates";
 }
 function openAI(){
   const p=buildPrompt($("#aiIncl").checked); $("#aiPrompt").value=p; $("#aiLen").textContent=`${S.inv.length} items listed · ${Math.round(p.length/1000)}k characters`;
