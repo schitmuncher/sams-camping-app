@@ -232,6 +232,9 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .pd-targets{margin:6px 0;font-size:13px}.pd-targets .ok{color:#a5d6a7}.pd-targets .bad{color:#ff8a80;font-weight:600}
 .pd-tl{width:100%;height:auto;background:#0d1522;border-radius:10px;margin-top:4px}
 .pd-epi{font-style:italic;font-size:15px;margin:8px 0 4px;padding:8px 10px;border-left:3px solid #ffd27a;background:#ffd27a12;border-radius:6px}
+.kitrow{position:relative}.kitrow .incbox{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid #5a6b80;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0b1a10;margin-right:8px;align-self:center}
+.kitrow.inc .incbox{background:var(--ok);border-color:var(--ok)}.kitrow.inc{box-shadow:inset 3px 0 0 var(--ok)}
+.edbtn{display:block;margin:6px 0 0 auto;background:none;border:1px solid #fff2;border-radius:8px;padding:4px 8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -657,6 +660,7 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
         <label>Price (£)<input type="number" name="price" min="0" step="0.01"></label>
       </div>
     </details>
+    <div id="dlgClasses" style="margin:8px 0"></div>
     <div id="dlgResearch" class="research"></div>
     <div class="row" style="margin-top:12px;justify-content:flex-end">
       <button type="button" class="danger" id="dlgDel">Delete</button>
@@ -1415,9 +1419,13 @@ function renderKit(){
     t+=`<br>Wishlist: ${wish.length} item${wish.length>1?"s":""}${cost?` · £${cost.toFixed(2)}`:""}${save>0?` · would save ${fmtW(save)}`:""}`;}
   $("#kitTotals").innerHTML=t;
   const forceOpen=!!q||f!=="active";
-  $("#kitList").innerHTML=groupByCat(list).map(([c,l])=>{const body=l.map(i=>`<div class="item ${i.status&&i.status!=="active"?"dim":""}" data-edit="${i.id}" style="cursor:pointer">
-      <div class="nm"><b>${esc(i.name)}${i.qty>1?` ×${i.qty}`:""}</b><span class="small muted clamp">${esc(i.notes||"")}</span>${chipsFor(i)}</div>
-      <div class="w">${fmtW(i.g)}${i.qty>1?` each<br>${fmtW(i.g*i.qty)}`:""}</div></div>`).join("");
+  const AC=cls();
+  const hint=list.length?`<p class="small muted kithint">Tap an item to add it to or take it out of <b>${esc(AC.name)}</b> (switch loadout at the top). ✏️ edits it.</p>`:"";
+  $("#kitList").innerHTML=hint+groupByCat(list).map(([c,l])=>{const body=l.map(i=>{ const n=AC.items[i.id]||0, can=usable(i);
+    return `<div class="item kitrow ${i.status&&i.status!=="active"?"dim":""} ${n?"inc":""}" ${can?`data-tog="${i.id}"`:`data-edit="${i.id}"`} style="cursor:pointer">
+      ${can?`<span class="incbox" aria-hidden="true">${n?"✓":""}</span>`:""}
+      <div class="nm"><b>${esc(i.name)}${i.qty>1?` ×${i.qty}`:""}</b><span class="small muted clamp">${esc(i.notes||"")}</span>${chipsFor(i).replace(/<\/div>$/,((n>1||AC.worn[i.id])?`<span class="chip" style="background:#1f4d2e;color:#b9f6ca">${n>1?`×${n} packed`:""}${n>1&&AC.worn[i.id]?" · ":""}${AC.worn[i.id]?"worn":""}</span>`:"")+"</div>")}</div>
+      <div class="w">${fmtW(i.g)}${i.qty>1?` each<br>${fmtW(i.g*i.qty)}`:""}<button class="edbtn" data-edit="${i.id}" aria-label="Edit ${esc(i.name)}">✏️</button></div></div>`; }).join("");
     return forceOpen?`<details class="card sec" open><summary><span class="st">${esc(c)}</span><span class="sm">${l.length} · ${kg(sum(l))}</span></summary>${body}</details>`
       :sec("kitcat-"+c,esc(c),`${l.length} item${l.length>1?"s":""} · ${kg(sum(l))}`,body,false);}).join("")||(S.inv.length?'<div class="card muted">Nothing matches.</div>':`<div class="card"><h2>Your kit is empty</h2><p class="small muted">Add items one at a time with <b>+ Add item</b>, or tap <b>🤖 Add with AI</b>. You get a ready-made prompt for ChatGPT, Claude or Gemini that looks up weights and ratings for you, then you paste its answer back here.</p><div class="row"><button class="pri" onclick="openAI()">🤖 Add with AI</button></div></div>`);
 }
@@ -1766,11 +1774,17 @@ function openItem(id){
   fillForm(editing||{name:"",cat:"Other",qty:1,g:100,kind:"other",status:"active",seasons:[],notes:""});
   $("#dlgResearch").textContent=editing&&editing.research?("Research: "+editing.research):"";
   $("#dlgDel").style.display=editing?"":"none";
-  dlg.returnValue=""; dlg.showModal();
+  const box=$("#dlgClasses"); if(box){ box.innerHTML=editing&&usable(editing)?`<b class="small">In loadouts</b>${S.classes.map(c=>`<label class="small" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" data-incls="${c.id}" ${c.items[editing.id]?"checked":""} style="width:auto"> ${esc(c.name)}${c.items[editing.id]>1?` ×${c.items[editing.id]}`:""}</label>`).join("")}`:""; }
+  $("#dlgTitle").tabIndex=-1; $("#dlgTitle").autofocus=!!editing; dlg.returnValue=""; dlg.showModal(); if(editing){ $("#dlgTitle").focus(); } if(editing) setTimeout(()=>{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); },0);
 }
 $("#tplBtns").onclick=e=>{const b=e.target.closest("[data-tpl]");if(!b)return;fillForm(Object.assign({qty:1},TEMPLATES[+b.dataset.tpl]));};
 $("#addItemBtn").onclick=()=>openItem(null);
-$("#kitList").onclick=e=>{const r=e.target.closest("[data-edit]");if(r)openItem(r.dataset.edit);};
+function defaultCount(it){ return it.qty>1&&+it.g<=60&&it.kind==="other"?it.qty:1; } // pegs, hooks: take the set
+function toggleInClass(id,c=cls()){ const it=item(id); if(!it||!usable(it)) return;
+  if(c.items[id]){ const old={q:c.items[id],w:c.worn[id],p:c.packed[id]}; delete c.items[id]; delete c.worn[id]; delete c.packed[id]; save(); render();
+    toast(`Removed from ${c.name}`,()=>{ c.items[id]=old.q; if(old.w)c.worn[id]=old.w; if(old.p)c.packed[id]=old.p; save(); render(); }); }
+  else { c.items[id]=Math.min(it.qty,defaultCount(it)); save(); render(); toast(`Added to ${c.name}${c.items[id]>1?` (×${c.items[id]})`:""}`,()=>{ delete c.items[id]; save(); render(); }); } }
+$("#kitList").onclick=e=>{ const ed=e.target.closest("[data-edit]"); if(ed) return openItem(ed.dataset.edit); const r=e.target.closest("[data-tog]"); if(r) toggleInClass(r.dataset.tog); };
 dlg.addEventListener("close",async()=>{
   if(dlg.returnValue!=="save") return;
   const f=form.elements, num=v=>v===""?undefined:+v;
@@ -1781,6 +1795,7 @@ dlg.addEventListener("close",async()=>{
   if(!data.name) return;
   if(data.kind==="bag"&&data.comfort===undefined) data.comfort=10;
   if(editing){Object.assign(editing,data);
+    document.querySelectorAll("#dlgClasses [data-incls]").forEach(cb=>{ const c=S.classes.find(x=>x.id===cb.dataset.incls); if(!c) return; if(cb.checked&&!c.items[editing.id]) c.items[editing.id]=Math.max(1,Math.min(editing.qty,defaultCount(editing))); if(!cb.checked&&c.items[editing.id]){ delete c.items[editing.id]; delete c.worn[editing.id]; delete c.packed[editing.id]; } });
     S.classes.forEach(c=>{const lim=usable(editing)?editing.qty:0; if((c.items[editing.id]||0)>lim) c.items[editing.id]=lim; if(!c.items[editing.id]){delete c.items[editing.id];delete c.worn[editing.id];}});
     save();render();toast("Saved");}
   else {const it=Object.assign({id:"c_"+Date.now().toString(36),custom:true},data);S.inv.push(it);save();render();
