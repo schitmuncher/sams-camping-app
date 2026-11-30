@@ -231,6 +231,7 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .pd-intro h2{margin:2px 0 8px}.pd-intro .big{width:100%;margin-top:10px;padding:12px;font-size:17px}
 .pd-targets{margin:6px 0;font-size:13px}.pd-targets .ok{color:#a5d6a7}.pd-targets .bad{color:#ff8a80;font-weight:600}
 .pd-tl{width:100%;height:auto;background:#0d1522;border-radius:10px;margin-top:4px}
+.pd-epi{font-style:italic;font-size:15px;margin:8px 0 4px;padding:8px 10px;border-left:3px solid #ffd27a;background:#ffd27a12;border-radius:6px}
 </style>
 </head>
 <body>
@@ -4382,6 +4383,7 @@ function pdStart(o){
   if(env.humid>=88&&W.t.some(v=>v===PD_T.WATER)) add("fog",0.5);
   if(W.objs.some(o=>o.k==="pub")) add("pubnight",0.5);
   if(o.twists) o.twists.forEach(t=>{ if(!tw.includes(t)) tw.push(t); });
+  if((o.mods||[]).includes("moonfrost")){ if(!tw.includes("fullmoon")) tw.push("fullmoon"); if(!tw.includes("frost")) tw.push("frost"); }
   const flaskUses=K.flasks*2;
   PD={v:3,seed,rs:seed,src:o.src||"preset",preset:o.preset||null,date,classId:c.id,className:c.name,diff:o.diff||"normal",label:o.label||W.label,
     t:t0,t0,env,twists:tw,speed:"walk",paused:false,
@@ -4394,7 +4396,7 @@ function pdStart(o){
   Object.keys(c.worn||{}).forEach(id=>{ const it=item(id); if(it&&it.kind==="layer") PD.p.worn[id]=1; });
   if(!Object.keys(PD.p.worn).length&&K.layers.length) PD.p.worn[K.layers[K.layers.length-1].id]=1;
   PD.challenge=o.challenge||null;
-  PD.startOpts=startOpts; PD.kitTest=o.kitTest||null;
+  PD.startOpts=startOpts; if(startOpts) startOpts.mods=o.mods; PD.kitTest=o.kitTest||null; PD.mods=o.mods||[]; if(PD.mods.includes("moonfrost")){ PD.env.moon=0.5; PD.env.cloud=0; PD.env.low-=3; }
   pdSchedule(R); pdMetaInit(R);
   pdMsg(o.intro||pdIntro(K),"story");
   setTimeout(()=>PD&&PD.meta&&pdMsg("📋 Tonight's contracts: "+PD.meta.contracts.map(c=>PD_CONTRACTS[c.id].n(c.arg)).join(" · ")+". Tap 🗺 to see them.","info"),30);
@@ -4514,6 +4516,7 @@ function pdBody(dt){
   if(PD.t<b.heatUntil) target+=8; target+=2*pdPerk("warm");
   if(b.hunger>360) target-=4; if(b.sweat>30) target-=(b.sweat-30)/8; if(b.dry<50) target-=(50-b.dry)/6;
   if(PD.camp&&PD.camp.site.damp>0.5&&inBag) target-=3;
+  if(PD.flags.puncture&&inBag&&!PD.flags.punctureFixed) target-=Math.min(9,(PD.t-PD.flags.puncture)/18); // slow leak: cold creeping up from the ground
   target=pdClamp(target,2,100);
   b.warmth+= (target-b.warmth)*(1-Math.exp(-dt/(inBag?45:30)));
   if(inBag&&target>92){ b.sweat=pdClamp(b.sweat+dt*0.15); }
@@ -4522,7 +4525,7 @@ function pdBody(dt){
   const sleepQ=sleeping?(b.warmth>=52?1:b.warmth>=42?0.6:b.warmth>=36?0.25:0)*(PD.camp?0.7+pdComfort().n*0.07:0.6)*(b.bladder>92?0.2:1):0;
   b.energy=pdClamp(b.energy+dt*(sleeping?0.2*sleepQ:moving?-(0.05+PD_K.packKg*0.006)*(PD_TP[pdAt(PDW,p.x,p.y)].c):-0.025)-(b.thirst<25?dt*0.03:0));
   b.slept+=sleeping?dt*sleepQ:0;
-  b.hunger+=dt; b.thirst=pdClamp(b.thirst-dt*(moving?0.06:0.02)); b.bladder=pdClamp(b.bladder+dt*(0.045+(pdTemp(PD.t)<5?0.015:0))*(1-0.25*pdPerk("bladder")));
+  b.hunger+=dt; b.thirst=pdClamp(b.thirst-dt*(moving?0.06:0.02)); b.bladder=pdClamp(b.bladder+dt*(0.045+(pdTemp(PD.t)<5?0.015:0))*(1-0.25*pdPerk("bladder"))*((PD.mods||[]).includes("curry")?2:1));
   if(inBag&&PD.camp&&["bivvy","tent"].includes(PD.camp.type)&&!PD.camp.vented&&e.humid>=80) b.dry=pdClamp(b.dry-dt*0.02);
   if(pdRaining()&&inBag&&PD.camp){ const prot=Math.max(...PD.camp.sh.map(id=>+(item(id)||{}).rain||0))+(PD.camp.awning?1:0); if(prot<2) b.dry=pdClamp(b.dry-dt*(2-prot)*0.08); }
   // morale drifts toward comfort
@@ -4629,9 +4632,19 @@ const PD_NIGHT=[
  {id:"frost",when:()=>pdTemp(PD.t)<1.5&&PD.camp,t:"You can hear frost crackle on the {sh}. The cold is coming up through the ground into your back.",c:[{l:"Hot water bottle: boil up (noisy, and the flame shows)",req:()=>pdKitCached().stove&&PD.r.water>=0.5,e:{warmth:14,noise:7,water:-0.5,heat:4,time:12},r:"A Nalgene of boiling water down by your feet. Bliss, for hours."},{l:"Put the empty pack under your legs",e:{warmth:5,noise:3,time:4}},{l:"Hat on, hood cinched",req:()=>pdKitCached().hat,e:{warmth:6,time:2}},{l:"Curl up and grit your teeth",e:{morale:-5,warmth:-2}}]},
  {id:"buzz",when:()=>PD.r.phone>15&&PD.t>PD.env.sunset+200,t:"Your phone buzzes in the bag. A text: \"You alive?? 😂\"",c:[{l:"Reply (screen glow under the hood)",e:{phone:-4,morale:6,heat:2},r:"\"Toasty 👍\" A small lie. You feel better."},{l:"Leave it till morning",e:{morale:-2},r:"They'll worry a bit. They know your plan, at least."}]},
  {id:"early",when:()=>PD.camp&&!PD.env.legal&&PD.t>PD.env.sunrise-110&&PD.t<PD.env.sunrise-50,t:"Still dark. The first car of the morning on the far road. Pack now, in the dark and the cold, and be long gone? Or grab another hour?",c:[{l:"Pack up now, quietly, red light only",e:{pack:1,morale:-2,energy:-3},r:"Numb fingers, everything stuffed in anyhow. But you'll be gone before anyone's about."},{l:"Another hour of sleep",e:{},r:"You burrow back in. Just one more hour…"}]},
+ {id:"leak",when:()=>PD.camp&&pdKitCached().pads.some(p=>/inflat|air|aksoul/i.test(p.name))&&pdTemp(PD.t)<6&&!PD.flags.puncture,pre:()=>{ PD.flags.puncture=PD.t; },t:"Your hip's touching the ground. The inflatable mat is going soft: cold air shrinks, or it's a slow puncture. Either way the cold is coming up.",c:[{l:"Top it up (a few lungfuls of damp breath)",e:{fix:1,dry:-2,noise:2,time:4},r:"Firm again. Your breath will condense in there, but that's a problem for another night."},{l:"Pull the foam mat underneath it",req:()=>pdKitCached().pads.length>1,e:{fix:1,noise:4,time:6,warmth:-2},r:"Wrestling a foam mat under yourself in a bag is a whole workout. Better, though."},{l:"Ignore it and sleep",e:{},r:"It'll be fine. (It will not be fine.)"}]},
+ {id:"leak2",when:()=>PD.flags.puncture&&!PD.flags.punctureFixed&&PD.t>PD.flags.puncture+150,t:"03:something. You're lying on cold, flat mud with a thin layer of nylon between you and it. Your whole back is frozen.",c:[{l:"Blow it up again, then do it every hour",e:{fix:1,energy:-6,noise:3,time:6}},{l:"Sit up in the bag on the pack till dawn",e:{warmth:3,energy:-10,morale:-6}},{l:"Bin it. Walk out to the town lights.",e:{bail:"calledit"},r:"Bailed. Beaten by a slow puncture and 6 square metres of Cheshire mud."}]},
+ {id:"neigh1",when:()=>PD.camp&&!PD.env.legal&&PD.t>PD.env.sunset+150&&PD.t<PD.env.sunset+300,t:"A gate latch clanks somewhere behind the hedge. Then nothing. Who opens a gate at this time of night?",c:[{l:"Lie still and listen",e:{flag:"neigh",time:4}},{l:"Peek out, no light",e:{flag:"neigh",noise:2,warmth:-2},r:"Nothing to see. A car door, maybe. Your heart's going, though."}]},
+ {id:"neigh2",when:()=>PD.flags.neigh&&PD.t>PD.flags.neigh+35&&PD.t<PD.flags.neigh+120,t:"A torch beam sweeps slowly along the hedge line, thirty metres off. Stops. Moves on. Comes back.",c:[{l:"Freeze in whatever awkward position you're in",e:{flag:"neigh2",energy:-4,morale:-3},r:"Your calf cramps. You don't move. The beam moves on."},{l:"Pull the bivvy hood right over",e:{flag:"neigh2",noise:3},r:"The nylon rustles like a crisp packet. The beam pauses… then moves on."},{l:"Pack up quietly now and slip away",e:{pack:1,flag:"neigh2",morale:-4},r:"Done in the dark by feel. You're away before it comes back."}]},
+ {id:"neigh3",when:()=>PD.flags.neigh2&&PD.camp&&PD.t>PD.flags.neigh2+40&&PD.t<PD.flags.neigh2+150,t:"Footsteps on the track. A man's voice, quiet, on the phone: \"…no, I've had a look, there's nothing there.\" A van door. An engine. Gone.",c:[{l:"Breathe out",e:{morale:6},r:"Lamping? Checking the pheasant pens? You'll never know. You got away with it."},{l:"Take it as a sign and move on before dawn",e:{pack:1,morale:-2}}]},
+ {id:"squall",when:()=>PD.camp&&PD.camp.type!=="hammock"&&pdWindNow()>8&&(PD.camp.loose||PD.camp.awning)&&!PD.flags.squall,pre:()=>{ PD.flags.squall=PD.t; },t:"A squall hits all at once. A guy-line pings loose and the {sh} starts flapping like a sail. Something else is clattering away in the dark.",c:[{l:"Dive out in your socks and re-peg the windward corner",e:{door:1,warmth:-6,dry:-8,noise:6,time:8,cram:1},r:"Socks soaked, corner fixed. Your boots, left outside, are now full of rain."},{l:"Hold the pole from inside like a human tent peg",e:{energy:-8,morale:-3,time:20},r:"Twenty minutes with your arm up. It holds. You don't feel your arm."},{l:"Abandon it: burrito-roll in the bag and ignore the flapping",e:{morale:-5,flag:"flapchain"},r:"WHAP. WHAP. WHAP. Somewhere across the field, something big moos."}]},
+ {id:"squall2",when:()=>PD.flags.flapchain&&PD.t>PD.flags.flapchain+20&&PDW.flags.farm,t:"The flapping has brought company. Heavy breathing, the rip of grass, then a huge wet nose pushes at the side of the shelter. Bullocks. Several.",c:[{l:"Stay calm and still. They're curious, not cross",e:{morale:-4,time:15},r:"After a long, horrible quarter of an hour they lose interest. One leaves a present by your door."},{l:"Shout and flap your arms",e:{noise:10,heat:4,energy:-4},r:"They bolt, thundering. So does every light in the farmhouse."}]},
+ {id:"line",when:()=>PD.camp&&PD.b.warmth<34&&PD.t>PD.env.sunset+240&&PD.t<PD.env.sunrise-120,t:"It's half two. You're shaking, properly shaking, and there are hours of dark left. This is the line in the sand.",c:[{l:"Grit it out: everything on, curl up, wait for dawn",e:{warmth:4,morale:-8,flag:"gritted"},r:"You decide to tank it. If you make it, you'll be bragging about this for years."},{l:"Get up and walk briskly up and down to warm through",e:{warmth:10,energy:-10,noise:4,time:20}},{l:"Pack it in. Walk to the town lights and a hot brew",e:{bail:"calledit"},r:"Bailed at half two with your pride intact. The smartest decision of the night."}]},
  {id:"stars",when:()=>PD.env.cloud<0.4,t:"You wake, and the cloud has cleared. The whole sky is out.",c:[{l:"Watch for five minutes",e:{morale:10,warmth:-2,time:8},r:"The Milky Way, faint over the hedge. You'll remember this."},{l:"Back to sleep",e:{}}]}
 ];
-function pdNightEvent(){ const pool=PD_NIGHT.filter(ev=>!PD.flags["ne_"+ev.id]&&ev.when()); if(!pool.length) return false; const ev=pool[Math.floor(pdRand()*pool.length)]; PD.flags["ne_"+ev.id]=1; pdTL("💬",ev.id); if(ev.pre) ev.pre(); PD.stats.dilemmas=(PD.stats.dilemmas||0)+1;
+const PD_CHAINS=["leak2","neigh2","neigh3","squall2"];
+function pdChainDue(){ return PD_NIGHT.some(ev=>PD_CHAINS.includes(ev.id)&&!PD.flags["ne_"+ev.id]&&ev.when()); }
+function pdNightEvent(only){ let pool=PD_NIGHT.filter(ev=>(!only||ev.id===only)&&!PD.flags["ne_"+ev.id]&&ev.when()); if(!pool.length) return false; const ch=pool.filter(ev=>PD_CHAINS.includes(ev.id)); if(ch.length) pool=ch; const ev=pool[Math.floor(pdRand()*pool.length)]; PD.flags["ne_"+ev.id]=1; pdTL("💬",ev.id); if(ev.pre) ev.pre(); PD.stats.dilemmas=(PD.stats.dilemmas||0)+1;
   PD.p.state="shelter"; PD.speed="walk"; PD.dialog={text:ev.t.replace("{sh}",PD.camp?PD.camp.type:"bag"),choices:ev.c.map(c=>({l:c.l,req:c.req?c.req():true,e:Object.assign({},c.e),r:typeof c.r==="function"?c.r():(c.r||"Done.")}))}; pdUIDialog&&pdUIDialog(); return true; }
 function pdTip(id,text){ S.pdTips=S.pdTips||{}; if(S.pdTips[id]) return; S.pdTips[id]=1; pdMsg("💡 "+text,"tip"); }
 function pdMoment(id,text,morale=6){ if(PD.stats.moments[id]) return; PD.stats.moments[id]={t:PD.t,text}; pdTL("✨",id); PD.b.morale=pdClamp(PD.b.morale+morale); pdMsg("✨ "+text,"moment"); }
@@ -4740,7 +4753,7 @@ function pdConfront(n){
 }
 function pdChoose(i){
   const D=PD.dialog; if(!D) return; const ch=D.choices[i], n=PD.npcs.find(x=>x.id===D.npc), e=ch.e||{};
-  ["warmth","dry","energy"].forEach(k=>{ if(e[k]) PD.b[k]=pdClamp(PD.b[k]+e[k]); }); if(e.time) PD.t+=e.time; if(e.flask&&PD.r.flask>0){ PD.r.flask--; } if(e.stash&&PD.camp) PD.camp.stashed=true; if(e.awning&&PD.camp) PD.camp.awning=true; if(e.noise) pdNoise_(PD.p.x,PD.p.y,e.noise,"player","rustle"); if(e.vent&&PD.camp){ PD.camp.vented=true; pdThermalCache(true); } if(e.door&&PD.camp){ PD.camp.door=PD.env.windDir+Math.PI; PD.camp.loose=false; PD.flags.flapping=false; pdThermalCache(true); } if(e.water) PD.r.water=Math.max(0,PD.r.water+e.water); if(e.phone) PD.r.phone=Math.max(0,PD.r.phone+e.phone); 
+  ["warmth","dry","energy"].forEach(k=>{ if(e[k]) PD.b[k]=pdClamp(PD.b[k]+e[k]); }); if(e.time) PD.t+=e.time; if(e.flask&&PD.r.flask>0){ PD.r.flask--; } if(e.stash&&PD.camp) PD.camp.stashed=true; if(e.awning&&PD.camp) PD.camp.awning=true; if(e.noise) pdNoise_(PD.p.x,PD.p.y,e.noise,"player","rustle"); if(e.packMode){ PD.dialog=null; pdMsg(ch.r,"story"); return pdAction("pack",e.packMode); } if(e.flag) PD.flags[e.flag]=PD.t; if(e.fix) PD.flags.punctureFixed=PD.t; if(e.cram){ PD.r.socksWet=true; PD.b.dry=pdClamp(PD.b.dry-6); } if(e.bail){ PD.dialog=null; pdMsg(typeof ch.r==="string"?ch.r:"You call it.","story"); PD.stats.bailNote=ch.r; return pdEnd(e.bail); } if(e.vent&&PD.camp){ PD.camp.vented=true; pdThermalCache(true); } if(e.door&&PD.camp){ PD.camp.door=PD.env.windDir+Math.PI; PD.camp.loose=false; PD.flags.flapping=false; pdThermalCache(true); } if(e.water) PD.r.water=Math.max(0,PD.r.water+e.water); if(e.phone) PD.r.phone=Math.max(0,PD.r.phone+e.phone); 
   PD.heat=pdClamp(PD.heat+(e.heat||0)-(pdPerk("talk")&&e.heat<0?8:0)); PD.b.morale=pdClamp(PD.b.morale+(e.morale||0)); if(e.snack) PD.r.snacks=Math.max(0,PD.r.snacks+e.snack);
   if(e.local&&n&&n.local){ S.gameLocals=S.gameLocals||{}; S.gameLocals[n.local]=pdClamp((S.gameLocals[n.local]||0)+e.local,-3,5); }
   let res=ch.r;
@@ -4801,13 +4814,17 @@ function pdAction(id,arg){
     case"socks": if(!K.socks||PD.flags.socks) return; PD.flags.socks=true; b.sweat=0; b.dry=pdClamp(b.dry+15); pdBusy("Changing into dry socks and base layer",6,"misc"); pdNoise_(p.x,p.y,3,"player","rustle"); break;
     case"towel": if(!K.towel||PD.flags.towelAt>PD.t-90) return; PD.flags.towelAt=PD.t; b.dry=pdClamp(b.dry+8); pdBusy("Wiping off the condensation",4,"misc"); break;
     case"stars": if(PD.env.cloud>0.6) return pdMsg("Thick cloud. No stars tonight.","info"); pdBusy("Lying back, looking up",12,"stars"); break;
-    case"pack": { if(!c||!atCamp&&!inCamp) return; p.state="free"; pdBusy("Packing up",Math.round((1-0.2*pdPerk("pitch"))*(dark&&p.torch==="off"?14:9)*(K.drybag?0.85:1)*(PD.b.warmth<45?1.3:1)),"pack"); break; }
+    case"pack": { if(!c||!atCamp&&!inCamp) return;
+      if(arg!=="neat"&&arg!=="cram"&&(PD.flags.mustMove||PD.npcs.some(n=>(n.person||n.k==="dog")&&n.state!=="leave"&&Math.hypot(n.x-p.x,n.y-p.y)<30))){ // panic pack
+        PD.dialog={text:"Someone's close. A spaniel's already sniffing the hedge and its owner is coming round the bend. How do you pack?",choices:[{l:"🧺 Cram it all in, now (4 min): wet shelter on top of everything",req:true,e:{packMode:"cram"},r:"In it goes like a ball of wet laundry. Your spare socks are now part of the tent."},{l:"🧹 Roll it neatly (normal speed, risky)",req:true,e:{packMode:"neat"},r:"Neat, quiet and methodical. Fingers crossed."}]}; pdUIDialog&&pdUIDialog(); return; }
+      p.state="free"; if(arg==="cram"){ PD.r.socksWet=true; PD.b.dry=pdClamp(PD.b.dry-8); PD.b.morale=pdClamp(PD.b.morale-3); PD.stats.crammed=true; pdBusy("Cramming it in",4,"pack"); break; }
+      pdBusy("Packing up",Math.round((1-0.2*pdPerk("pitch"))*(dark&&p.torch==="off"?14:9)*(K.drybag?0.85:1)*(PD.b.warmth<45?1.3:1)),"pack"); break; }
     case"leave": { if(c) return pdMsg("Pack up first. You're not leaving kit behind.","warn"); PD.flags.leaving=true; const e=PDW.entry; pdWalkTo(e[0]+0.5,e[1]+0.5); break; }
   }
 }
 function pdFinishBusy(){
   const p=PD.p, B=p.busy, K=pdKitCached(); p.busy=null;
-  if(B.act==="pitch"){ const s=B.site, loose=B.pegged&&s.hard>=2&&!K.metalPegs&&pdRand()<0.55;
+  if(B.act==="pitch"){ const s=B.site, loose=B.pegged&&((PD.mods||[]).includes("nopegs")||s.hard>=2&&!K.metalPegs&&pdRand()<0.55);
     PD.camp={x:s.x,y:s.y,site:s,sh:B.sh,type:B.type,door:B.door,awning:false,vented:false,stashed:false,hidden:false,loose,vis:Math.max(...B.sh.map(id=>visOf(item(id))??1)),col:pdColour(item(B.sh[0])),pitchedAt:PD.t,hammock:s.hammock||null};
     if(PD.meta){ PD.meta.pitchHidden=Math.max(PD.meta.pitchHidden||0,s.hidden); PD.meta.pitchWind=s.wind; const pp=PD.meta.perfect.find(q=>Math.hypot(q.x-s.x,q.y-s.y)<3); if(pp){ pp.seen=true; if(!PD.meta.perfectPitched){ PD.meta.perfectPitched=true; PD.meta.perfectSeen=Math.max(1,PD.meta.perfectSeen); pdXP(45,"Pitched on a perfect pitch",s.x,s.y); } } }
     if(s.waterDist<60){ PD.stats.lnt-=0.5; PD.stats.lntWhy.push(`Camped ${s.waterDist} m from water (60 m is the rule)`); }
@@ -4860,7 +4877,10 @@ function pdTick(dt){
   if(p.state==="sleep"){ const b=PD.b; if(b.warmth<36&&pdRand()<dt*0.06) pdWake("cold. Properly cold"); else if(b.bladder>94) pdWake("you're bursting"); else if(pdRaining()&&!PD.flags.rainWoke){ PD.flags.rainWoke=true; pdWake("rain pattering on the "+(c?c.type:"bag")); }
     else if(PD.t>e.sunrise-20&&!PD.flags.alarm){ PD.flags.alarm=true; pdWake("first light"); }
     else if(e.bugs>=2&&!(c&&c.sh.some(id=>(+(item(id)||{}).bug||0)>=2))&&!p.headnet&&PD.t>e.sunrise-70&&pdRand()<dt*0.05) pdWake("midges, in your ears and eyelids");
-    if(PD.t>PD.env.sunset+120&&PD.t<PD.env.sunrise-30&&pdRand()<dt*0.008&&pdNightEvent()) return;
+    if(PD.t>PD.env.sunset+120&&PD.t<PD.env.sunrise-30&&pdRand()<dt*(pdChainDue()?0.06:0.008)&&pdNightEvent()) return;
+  }
+  if((p.state==="shelter"||p.state==="sleep")&&PD.camp&&PD.b.warmth<34&&!PD.dialog&&!PD.flags.ne_line&&pdRand()<dt*0.2&&pdNightEvent("line")) return;
+  if(p.state==="sleep"){ const b=PD.b;
     // snoring: a real risk with people about
     if(b.energy<60&&!(p.frozen>PD.t)&&pdRand()<dt*0.04) pdNoise_(p.x,p.y,7,"player","snore","your own snoring"); }
   // rain start message
@@ -4892,6 +4912,7 @@ function pdEnd(kind){
   J.runs++; if(kind==="dawn") J.dawns++; Object.keys(st.moments).forEach(m=>J.seen[m]=(J.seen[m]||0)+1);
   const key=(PD.preset||"real:"+PD.label)+"|"+PD.classId; if(!J.best[key]||stars>J.best[key].stars) J.best[key]={stars,date:todayISO(),grades};
   J.journal.unshift({date:todayISO(),night:PD.date,loc:PD.label,cls:PD.className,kind,stars,grades,moments:Object.keys(st.moments),line:pdJournalLine(kind)}); J.journal=J.journal.slice(0,60);
+  if((PD.mods||[]).length&&kind==='dawn') pdXP(25*PD.mods.length,'Night modifiers');
   if(kind==='dawn'&&!e.legal&&PD.t<pdFirstWalker()){ st.ghostExit=true; pdXP(40,'Gone before the first dog walker'); }
   pdMissionEnd(); pdMetaEnd(); PD.newAch=pdAchCheck(J); S.pdSave=null;
   if(PD.startOpts&&!PD.hike) S.pdLastNight={opts:PD.startOpts,label:PD.label,className:PD.className,classId:PD.classId,kind,stars,grades,minW:Math.round(st.minW),slept:+(b.slept/60).toFixed(1),margin:st.minMargin!=null?Math.round(st.minMargin):null,kg:+PD_K.packKg.toFixed(1),spotted:st.spotted};
@@ -6046,6 +6067,7 @@ function pdEndScreen(){
     ${E.mission?`<div class="pd-xp ${E.mission.ok?"ok":"bad"}"><b>${E.mission.ok?"🎯 Mission complete: ":"🎯 Mission failed: "}${esc(E.mission.t)}</b>${E.mission.res.map(r=>`<div class="small">${r.ok?"✅":"❌"} ${esc(r.n)}</div>`).join("")}${E.mission.ok?`<p class="small"><i>${esc(E.mission.win)}</i></p>`:""}</div>`:""}
     <canvas id="pdMini" width="300" height="300" class="pd-mini"></canvas>
     <div class="ggrades">${Object.entries(E.grades).map(([k,v])=>`<div class="gg g${v}"><b>${v}</b><span>${k}</span></div>`).join("")}</div>
+    <p class="pd-epi">${esc(pdEpitaph())}</p>
     ${pdNightTimeline()}
     ${pdKitTestHTML()}
     ${PD.stats.ghostExit||(PD.ears&&PD.ears.n)?`<div class="pd-xp ok">${PD.stats.ghostExit?`<div>👻 <b>Gone before the first dog walker.</b> Nobody will ever know.</div>`:""}${PD.ears&&PD.ears.n?`<div>👂 Night ears: <b>${PD.ears.got}/${PD.ears.n}</b> sounds worked out. Night Sounds book: ${Object.keys((S.pd||{}).ears||{}).length}/${PD_SOUNDS.length}</div>`:""}</div>`:""}
@@ -6098,11 +6120,23 @@ function pdStartHTML(){
      ${loc==="real"?pdRealHTML():""}
      <label style="margin-top:8px">Difficulty<select id="pdDiff"><option value="easy" ${S.pdDiff==="easy"?"selected":""}>Gentle</option><option value="normal" ${!S.pdDiff||S.pdDiff==="normal"?"selected":""}>Wild camper</option><option value="hard" ${S.pdDiff==="hard"?"selected":""}>Hardcore</option></select></label>
      ${R.r>=1?`<label class="small" style="display:flex;gap:6px;margin-top:8px;align-items:center"><input type="checkbox" id="pdChal" ${S.pdChal?"checked":""} style="width:auto"> 🚫🔦 No-torch challenge (+30% XP)</label>`:""}
+     <details class="sub" style="margin-top:8px" ${(S.pdMods||[]).length?"open":""}><summary class="small">🎲 Night modifiers (+25 XP each if you make it)</summary>
+       ${PD_MODS.map(([k,n,d])=>`<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="checkbox" data-pdmod="${k}" ${(S.pdMods||[]).includes(k)?"checked":""} style="width:auto;margin-top:2px"><span><b>${n}</b><br><span class="muted">${d}</span></span></label>`).join("")}</details>
      <div class="row" style="margin-top:10px"><button class="pri" id="pdGo" ${loc==="real"&&!(PD_REAL&&PD_REAL.ready)?"disabled":""}>▶ Start the night</button>${nx?`<button id="pdDaily">📅 Daily challenge</button>`:""}</div></details>
    <details class="card sec" data-sec="pdProg" ${isOpen("pdProg",false)||(J.perkPts||0)>0?"open":""}><summary><span class="st">⭐ ${esc(R.name)}</span><span class="sm">rank ${R.r+1} · ${J.xp||0} XP${(J.perkPts||0)?` · <b style="color:#ffd27a">perk to spend</b>`:""} · album ${Object.keys(J.album||{}).length}/${PD_SPECIES.length}</span></summary>
      ${pdRankHTML(J)}${pdEarsBookHTML(J)}${pdRecordHTML(J)}</details>
    <p class="small muted center"><a href="#" id="pdClassic">Classic story mode</a></p>`;
 }
+const PD_MODS=[["nopegs","Forgot the pegs","Every corner ends up loose. Expect flapping, squalls and a long night."],["curry","Dodgy curry","Something you ate before leaving. Bladder trips twice as often, at the worst moments."],["moonfrost","Full moon and a clear sky","Gorgeous. Freezing (3°C colder). And you glow to anyone within half a mile."]];
+function pdEpitaph(){ // deadpan one-liner, Super Amazing Wagon Adventure style
+  const E=PD.ended, st=PD.stats, b=PD.b, h=(b.slept/60), hm=pdHM(PD.t), tl=st.tl||[], ears=tl.filter(x=>!["⏰","💬","👁️","✨"].includes(x[1])).map(x=>x[2]);
+  const culprit=PD.flags.puncture&&!PD.flags.punctureFixed?"a slow puncture":st.spotted?"a dog walker with excellent eyesight":PD.flags.squall?"one loose guy-line":PD.flags.neigh?"a man with a torch who was never explained":b.dry<45?"damp, everywhere":st.minW<40?"the cold coming up through the ground":ears.length?"a "+ears[ears.length-1].toLowerCase():"absolutely nothing";
+  const smell=["canal mud","wet dog","damp crisps","sheep","last night's curry"][(PD.seed||1)%5];
+  if(E.kind==="dawn") return h<2?`Made it to dawn. ${h.toFixed(1)} hours of sleep, 100% dignity intact. Your sleeping bag smells of ${smell}.`
+    :st.ghostExit&&!st.spotted?`Gone at ${hm} without a trace. The first dog walker will never know. Closest call: ${culprit}.`
+    :`Made it. ${h.toFixed(1)} hours of sleep${st.crammed?", one tent crammed in like wet laundry":""}. Nemesis tonight: ${culprit}.`;
+  if(st.bailNote) return st.bailNote;
+  return `${PD_ENDS[E.kind]?PD_ENDS[E.kind][1]:"Out"} at ${hm}. Defeated by ${culprit}${(PD.mods||[]).includes("curry")?" and a very questionable curry":""}.`; }
 function pdEarsBookHTML(J){ const E=J.ears||{};
   return `<details class="sec" data-sec="pdEarsB" ${isOpen("pdEarsB",false)?"open":""}><summary><span class="st">👂 Night Sounds</span><span class="sm">${Object.keys(E).length}/${PD_SOUNDS.length} worked out</span></summary>
    <div class="pd-album">${PD_SOUNDS.map(s=>E[s.k]?`<div class="pd-sp got"><span>${s.i}</span><b>${esc(s.n)}</b><small>${esc(s.fact)}</small><button class="tog" data-earplay="${s.k}">▶ Hear it</button></div>`:`<div class="pd-sp"><span>❔</span><b>???</b><small>“${esc(s.hint)}”</small></div>`).join("")}</div></details>`; }
@@ -6181,7 +6215,8 @@ document.addEventListener("click",e=>{
     const cid=$("#pdClass").value, diff=$("#pdDiff").value, loc=S.pdLoc||"towpath"; S.pdClass=cid; S.pdDiff=diff; S.pdSound=PDA.on; save(); PDA.on=S.pdSound!==false;
     if(b.id==="pdDaily"){ const d=todayISO(), seed=+d.replace(/-/g,""), keys=["towpath","hill","river","moor"]; PD=null; pdStart({classId:cid,preset:keys[seed%4],seed,diff:"normal",date:d}); PD.daily=d; pdOpen(); return; }
     if(loc==="real"){ b.disabled=true; b.textContent="Getting the forecast…"; pdStartReal(cid,diff).then(()=>pdOpen()).catch(err=>{ toast("Couldn't start: "+err.message); renderPlay(); }); return; }
-    PD=null; pdStart({classId:cid,preset:loc,diff,challenge:$("#pdChal")&&$("#pdChal").checked?"notorch":null}); pdOpen(); return; }
+    S.pdMods=[...document.querySelectorAll("[data-pdmod]:checked")].map(x=>x.dataset.pdmod); save();
+    PD=null; pdStart({classId:cid,preset:loc,diff,mods:S.pdMods,challenge:$("#pdChal")&&$("#pdChal").checked?"notorch":null}); if(S.pdMods.length) pdMsg("🎲 Tonight: "+S.pdMods.map(m=>PD_MODS.find(x=>x[0]===m)[1]).join(" · "),"story"); pdOpen(); return; }
 });
 document.addEventListener("change",e=>{ if(!e.target.closest||!e.target.closest("#v-play")) return; if(e.target.id==="pdChal"){ S.pdChal=e.target.checked; save(); return; } if(e.target.id==="pdClass"){ S.pdClass=e.target.value; save(); pdRenderStart(); } });
 

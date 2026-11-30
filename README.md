@@ -64,6 +64,15 @@ A button-based text survival game played with a real loadout from the planner. P
   - **Dawn getaway:** a countdown to the first dog walker, and a 👻 bonus for being gone before them. Packing early in the dark counts as making it to morning.
   - **Your night:** a sleep-tracker strip on the morning report, with asleep/awake blocks, your warmth line and an icon for every sound, decision, sighting and moment.
   - **Mission intro card** with Ray's brief. The pitch preview shows real scores and ✅/❌ against your mission and contract targets. Your phone vibrates on sounds and when you're spotted.
+- **v7 (ideas from a Gemini brainstorm):**
+  - **Chains:** problems now chain into each other across the night.
+    - The **unseen neighbour**: a gate latch, then a torch sweeping the hedge, then a voice on the phone.
+    - A **squall**: a guy-line pings loose. Abandon the flapping and the bullocks come to investigate.
+    - A **slow puncture** in your inflatable mat: ignore it and at 3am you're lying on cold mud.
+  - **Line in the sand:** at half two, if you're shaking, you choose to grit it out, warm up, or walk to the town lights. Bailing is a proper, respectable ending.
+  - **Panic pack:** someone's close while you pack, so cram it (4 minutes, wet socks) or roll it neatly and risk it.
+  - **🎲 Night modifiers:** Forgot the pegs, Dodgy curry, and Full moon with a clear sky. Each is worth +25 XP if you make it to morning.
+  - **Deadpan summaries** on the morning report, such as "Bailed at half two… beaten by a slow puncture" or "Made it. 8.6 hours of sleep. Nemesis tonight: one loose guy-line."
 - **🗺️ Real map mode:** choose *Real map* as the scenario. Scroll a real OpenStreetMap of the UK (⛰ switches to OpenTopoMap with contours), load a HiiKER GPX route or use the class's route, and tap where you'd camp. The game surveys that exact spot using OpenStreetMap data (Overpass API) and Open-Meteo elevation: woods (inside or how far to the edge), canals, rivers and streams, footpaths and tracks, roads, buildings and farms, the nearest village, pubs and water taps, height compared with the land around it, and national parks.
   - The spot decides the pitch type (woodland, field edge, by the water, high and open), how hidden you are, and which events happen: dog walkers only near paths, cars only near roads, the farmer only near farms, road noise near big roads, damp by water, wind up high. Dartmoor counts as legal.
   - The night uses the real forecast for that place and date (up to a week ahead), with real sunset, sunrise and moon phase (a full moon makes you easier to spot in the open). Offline, it uses typical weather for the month.
