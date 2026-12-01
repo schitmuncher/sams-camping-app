@@ -4,7 +4,8 @@ A single-page camping kit planner: open `index.html` in any browser (phone or de
 
 ## 🏕️ Trip (home screen)
 The app now opens on your **next night out**:
-- **Sky banner:** the card's picture follows the real time of day where you're heading: misty dawn from first light until a couple of hours after sunrise, the canal at dusk through the day (you're planning tonight), and the moonlit tent after dark. The caption gives sunrise, torch-on time or first light.
+- **Sky banner:** the card's picture follows the season and the real time of day where you're heading (12 scenes: spring, summer, autumn and winter at dawn, dusk and night). During the day it shows tonight's dusk. If the forecast for your trip date is rough (thunder, snow, gales, heavy rain, fog or heat) the picture switches to that weather and the caption says so.
+- **Pictures throughout:** verdict icons, kit category icons (Kit, Classes, Pack), travel-mode icon in Getting there, a trip-type banner on Before you leave, icons on spot tags and on the morning-log "how warm were you" buttons, and pictures for no place picked, no backup and no signal.
 - **Go / Go carefully / Not like this:** a verdict for the chosen date, loadout and place, with the reasons and **one fix** you can apply in a tap (pack the missing item, swap to the warmer bag, switch loadout, or fetch the forecast).
 - **Cold-bag warning:** says plainly when your sleeping bag's limit is above tonight's low, and which of your bags is the right one.
 - **Hypothermia signs and when to bail** appear whenever the forecast is colder than your kit.
@@ -144,6 +145,6 @@ Weights and ratings were checked against retailer and manufacturer listings (Nov
 
 ## Credits
 
-App icon, sky banners and the empty-state map picture were made with Higgsfield (Nano Banana 2) and live in `assets/` and the root icon files.
+App icon and the empty-state map picture were made with Higgsfield (Nano Banana 2). The season, weather and trip-type banners, icon sets and the other empty-state pictures were made by Sam with Gemini (Nano Banana). All live in `assets/` and the root icon files; `og.jpg` is the link preview.
 
 Game art: Kenney (www.kenney.nl), CC0: Tiny Town, Roguelike/RPG pack, RPG Urban Pack. The sprites used are packed into `assets/pd_sprites.png` and embedded in `index.html`. Map data © OpenStreetMap contributors. Weather and elevation from Open-Meteo.
