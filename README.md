@@ -4,6 +4,7 @@ A single-page camping kit planner: open `index.html` in any browser (phone or de
 
 ## 🏕️ Trip (home screen)
 The app now opens on your **next night out**:
+- **Sky banner:** the card's picture follows the real time of day where you're heading: misty dawn from first light until a couple of hours after sunrise, the canal at dusk through the day (you're planning tonight), and the moonlit tent after dark. The caption gives sunrise, torch-on time or first light.
 - **Go / Go carefully / Not like this:** a verdict for the chosen date, loadout and place, with the reasons and **one fix** you can apply in a tap (pack the missing item, swap to the warmer bag, switch loadout, or fetch the forecast).
 - **Cold-bag warning:** says plainly when your sleeping bag's limit is above tonight's low, and which of your bags is the right one.
 - **Hypothermia signs and when to bail** appear whenever the forecast is colder than your kit.
@@ -142,5 +143,7 @@ Go to Settings → Pages → Source: *Deploy from a branch* → `main` / root. T
 Weights and ratings were checked against retailer and manufacturer listings (November 2026). Items marked "est." in their research note have no published figure. Budget gear like the Coolzon bag and AKSOUL mat has no official EN/ISO temperature or R-value, so those numbers are estimates. Edit any item to put in your own measured values.
 
 ## Credits
+
+App icon, sky banners and the empty-state map picture were made with Higgsfield (Nano Banana 2) and live in `assets/` and the root icon files.
 
 Game art: Kenney (www.kenney.nl), CC0: Tiny Town, Roguelike/RPG pack, RPG Urban Pack. The sprites used are packed into `assets/pd_sprites.png` and embedded in `index.html`. Map data © OpenStreetMap contributors. Weather and elevation from Open-Meteo.

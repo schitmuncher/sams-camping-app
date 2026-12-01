@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Camp Kit">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/hero-dusk.webp">
 <title>Sam's Camp Kit Planner</title>
 <style>
 :root{
@@ -237,7 +238,14 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .edbtn{display:block;margin:6px 0 0 auto;background:none;border:1px solid #fff2;border-radius:8px;padding:4px 8px;font-size:14px}
 
 /* trip home */
-.hero h2{font-size:20px}.verdict{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #fff2}.verdict ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.hero h2{font-size:20px}
+.hban{margin:-12px -12px 10px;height:150px;border-radius:var(--r) var(--r) 0 0;background:#0e1611 center 62%/cover no-repeat;position:relative;display:flex;align-items:flex-end;overflow:hidden}
+.hban::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 35%,#0b120ecc 100%)}
+.hban>div{position:relative;padding:10px 12px;text-shadow:0 1px 3px #000c}.hban h2{margin:0;color:#fff}.hban .small{color:#e6efe8}
+.hban[data-sky=dawn]{background-position:center 55%}
+.empty{text-align:center}.empty img{display:block;margin:4px auto 6px;width:min(55%,200px);height:auto;opacity:.92}#spPanel .empty img{width:120px}
+h1 .logo{width:26px;height:26px;border-radius:7px;vertical-align:-5px;margin-right:7px}
+.verdict{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #fff2}.verdict ul{margin:6px 0 0;padding-left:18px;font-size:14px}
 .verdict.p-ok{background:#1d3b27}.verdict.p-warn{background:#3d3418}.verdict.p-bad{background:#4a1f1f}.verdict>b{font-size:18px}
 .coldbag{margin-top:8px;font-size:14px;padding:8px;border-radius:8px;background:#0f2742;border:1px solid #4f8ad5}
 .hacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.hacts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:22px;border-radius:12px}
@@ -263,7 +271,7 @@ label.chk{display:flex!important;flex-direction:row}label.chk input{width:auto!i
 </head>
 <body>
 <header>
-  <div class="row"><h1 class="grow">🏕️ Camp Kit Planner</h1><button id="hdrInstall" class="tog pri" hidden>📲 Install</button><select id="hdrSel" title="Active class" style="max-width:48vw"></select></div>
+  <div class="row"><h1 class="grow"><img src="icon-192.png" alt="" class="logo" width="26" height="26">Camp Kit Planner</h1><button id="hdrInstall" class="tog pri" hidden>📲 Install</button><select id="hdrSel" title="Active class" style="max-width:48vw"></select></div>
   <nav id="tabs">
     <button data-v="home" class="on"><span class="ic">🏕️</span>Trip</button>
     <button data-v="kit"><span class="ic">🎒</span>Kit</button>
@@ -2082,8 +2090,8 @@ $("#aiAdd").onclick=()=>{
 
 /* ---- welcome (first visit) & resets ---- */
 function renderWelcome(){
-  $("#welcome").innerHTML=S.welcomed?"":`<div class="card" style="border-color:var(--accent)">
-    <h2>👋 Welcome to Camp Kit Planner</h2>
+  $("#welcome").innerHTML=S.welcomed?"":`<div class="card hero" style="border-color:var(--accent)">
+    <div class="hban" data-sky="dusk" style="background-image:url(assets/hero-dusk.webp)"><div><h2>Welcome to Camp Kit Planner</h2><span class="small">Kit, loadouts and tonight's plan, all on your phone</span></div></div>
     <p class="small muted" style="margin-top:0">This is loaded with an example kit (Sam's gear, researched with weights and ratings). Want to explore that, or start with your own?</p>
     <div class="row"><button class="pri" id="wEmpty">Start with my own gear</button><button id="wKeep">Explore the example kit</button></div></div>`;
   if(!S.welcomed&&!S.inv.length) $("#welcome").innerHTML="";
@@ -2708,14 +2716,28 @@ function searchAll(q){ q=q.trim().toLowerCase(); if(q.length<2) return ""; const
   (S.spots||[]).forEach(s=>{ if(hit(s.name)||hit(s.notes)) R.push(`<button class="sres" data-sr="spot" data-id="${s.id}">📍 ${esc(s.name)}</button>`); });
   return R.length?R.slice(0,30).join(""):`<p class="small muted">Nothing found.</p>`; }
 
+/* ---------- time-of-day banner (art made with Higgsfield) ---------- */
+function skyNow(P){ const p=P||{lat:53.07,lon:-2.52}, iso=todayISO(), t=T(), out=t.started&&!t.home;
+  const mins=s=>{ if(!s) return null; const [h,m]=s.split(":").map(Number); return (h%24)*60+m; };
+  const now=mins(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()));
+  const civ=sunAt(p.lat,p.lon,iso,-6), sun=sunAt(p.lat,p.lon,iso,-0.833);
+  if(!civ||!sun) return {k:"dusk",cap:"Plan tonight"};
+  const cr=mins(civ.rise), cs=mins(civ.set), sr=mins(sun.rise);
+  if(now>=cr&&now<sr+120) return {k:"dawn",cap:out?"Morning. Pack up, leave no trace":`Sunrise ${sun.rise}`};
+  if(now>=sr+120&&now<cs) return {k:"dusk",cap:`Tonight · torch from ${civ.set}`};
+  const fl=now<cr?civ.rise:((sunAt(p.lat,p.lon,addDays(iso,1),-6)||{}).rise||"–");
+  return {k:"night",cap:out?`Out now · lights low · first light ${fl}`:`Dark · first light ${fl}`}; }
+
 /* ---------- render ---------- */
 function renderHome(){
   const c=cls(), t=T(), v=tripVerdict(c), P=tripPlace(c), dk=P?sunAt(P.lat,P.lon,t.date,-6):null, s2=P?sunAt(P.lat,P.lon,addDays(t.date,1),-6):null;
   const opts=S.classes.map(x=>`<option value="${x.id}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join(""), V={go:["✅ Go","p-ok"],caution:["⚠️ Go, carefully","p-warn"],nogo:["⛔ Not like this","p-bad"]}[v.lvl];
   const pl=preLeave(c), done=pl.filter(([k])=>t.checks[k]).length, sp=(S.spots||[]).find(s=>s.id===t.spotId);
+  const sky=skyNow(P);
   $("#homeRoot").innerHTML=`${homeAlerts()}
   <div class="card hero">
-    <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Next night out</h2><input type="date" id="hDate" value="${t.date}" style="width:auto"></div>
+    <div class="hban" data-sky="${sky.k}" style="background-image:url(assets/hero-${sky.k}.webp)"><div><h2>Next night out</h2><span class="small">${sky.cap}</span></div></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="small muted">Night of</span><input type="date" id="hDate" value="${t.date}" style="width:auto"></div>
     <div class="grid2" style="margin-top:8px"><label>Loadout<select id="hClass">${opts}</select></label><label>Trip type<select id="hType">${Object.entries(TRIP_TYPES).map(([k,x])=>`<option value="${k}" ${t.type===k?"selected":""}>${x.n}</option>`).join("")}</select></label></div>
     <p class="small" style="margin:6px 0">📍 ${sp?`<b>${esc(sp.name)}</b>`:P?esc(P.name||"Plan location"):"No place yet"} · <a href="#" data-h="spots">${sp?"change":"pick a spot"}</a>${dk?` · torch from ${dk.set} · first light ${s2?s2.rise:"–"}`:""}</p>
     <div class="verdict ${V[1]}"><b>${V[0]}</b><ul>${v.why.map(x=>`<li>${x}</li>`).join("")}</ul>
@@ -2868,7 +2890,7 @@ function openMorningLog(){ const c=cls(), t=T(), lines=classLines(c), key=lines.
 
 /* ---------- TRIPS: stats, best/worst kit, trend ---------- */
 (function(){ const _rt=renderTrips; renderTrips=function(){ _rt(); let el=$("#statsCard"); if(!el){ el=document.createElement("div"); el.id="statsCard"; el.className="card"; $("#v-trips").insertBefore(el,$("#v-trips").firstChild); } el.innerHTML=statsHTML(); }; })();
-function statsHTML(){ const tr=(S.trips||[]).filter(t=>!t.practice), yr=String(new Date().getFullYear()); if(!tr.length) return `<h2>📊 Your nights out</h2><p class="small muted">Log nights (Trip → Morning log) and you'll see stats, your best and worst kit, and a map of every night here.</p>`;
+function statsHTML(){ const tr=(S.trips||[]).filter(t=>!t.practice), yr=String(new Date().getFullYear()); if(!tr.length) return `<h2>📊 Your nights out</h2><div class="empty"><img src="assets/empty-map.webp" alt="" width="260" height="206"><p class="small muted">Log nights (Trip → Morning log) and you'll see stats, your best and worst kit, and a map of every night here.</p></div>`;
   const cold=tr.reduce((a,t)=>t.low<a.low?t:a,tr[0]), km=tr.reduce((s,t)=>s+(+t.km||0),0), byC={}; tr.forEach(t=>byC[t.className]=(byC[t.className]||0)+1); const fav=Object.entries(byC).sort((a,b)=>b[1]-a[1])[0];
   const score={}; tr.forEach(t=>Object.entries(t.ratings||{}).forEach(([id,v])=>{ score[id]=score[id]||{u:0,d:0}; v>0?score[id].u++:score[id].d++; }));
   const ranked=Object.entries(score).map(([id,s])=>({it:item(id),s,n:s.u-s.d})).filter(x=>x.it), best=ranked.filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,3), worst=ranked.filter(x=>x.n<0).sort((a,b)=>a.n-b.n).slice(0,3);
@@ -2924,7 +2946,7 @@ function spShow(id){ const s=S.spots.find(x=>x.id===id), el=$("#spPanel"); if(!s
    <div class="row" style="margin-top:6px"><button class="pri" data-s="use" data-id="${s.id}">${T().spotId===s.id?"⭐ Next spot":"Use for next trip"}</button><button class="tog" data-s="water" data-id="${s.id}">💧 Water &amp; toilets nearby</button><button class="tog" data-s="offline" data-id="${s.id}">⬇️ Save map offline</button>
    <a class="btn tog" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=walking">🧭 Directions</a><button class="tog" data-s="del" data-id="${s.id}">Delete</button></div><div id="spWaterOut" class="small"></div>`; }
 function spList(){ const el=$("#spPanel"); if(!el) return; const P=tripPlace(cls()), list=(S.spots||[]).map(s=>({s,d:P?hav([P.lat,P.lon],[s.lat,s.lon]):0})).sort((a,b)=>a.d-b.d);
-  el.innerHTML=list.length?list.map(({s,d})=>`<button class="sres" data-s="open" data-id="${s.id}">${s.burned?"🔥":"📍"} <b>${esc(s.name)}</b> ${"★".repeat(s.rating||0)} <small>${P?d.toFixed(1)+" km":""}${s.walkers?" · "+esc(s.walkers):""}</small></button>`).join(""):`<p class="small muted">No spots yet. Tap the map where you've camped or scouted, or use GPS when you're there. They stay on this phone only.</p>`; }
+  el.innerHTML=list.length?list.map(({s,d})=>`<button class="sres" data-s="open" data-id="${s.id}">${s.burned?"🔥":"📍"} <b>${esc(s.name)}</b> ${"★".repeat(s.rating||0)} <small>${P?d.toFixed(1)+" km":""}${s.walkers?" · "+esc(s.walkers):""}</small></button>`).join(""):`<div class="empty"><img src="assets/empty-map.webp" alt="" width="260" height="206"><p class="small muted">No spots yet. Tap the map where you've camped or scouted, or use GPS when you're there. They stay on this phone only.</p></div>`; }
 async function spWater(s){ const out=$("#spWaterOut"); out.textContent="Searching OpenStreetMap within 1.5 km…";
   const d=0.0135, bb=[s.lat-d,s.lon-d*1.6,s.lat+d,s.lon+d*1.6].map(v=>v.toFixed(4)).join(",");
   const q=`[out:json][timeout:25][bbox:${bb}];(node["amenity"="drinking_water"];node["amenity"="water_point"];node["man_made"="water_tap"];node["amenity"="toilets"];node["amenity"~"^(pub|cafe)$"];);out qt 80;`;

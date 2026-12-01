@@ -1,6 +1,7 @@
 // Offline cache for the Camp Kit Planner. Bump VERSION when app files change.
-const VERSION = "camp-kit-v27";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const VERSION = "camp-kit-v28";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
+  "./assets/hero-dawn.webp", "./assets/hero-dusk.webp", "./assets/hero-night.webp", "./assets/empty-map.webp"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
