@@ -1,5 +1,5 @@
 // Offline cache for the Camp Kit Planner. Bump VERSION when app files change.
-const VERSION = "camp-kit-v26";
+const VERSION = "camp-kit-v27";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -7,13 +7,14 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== TILES).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-const TILES = "camp-tiles", TILE_MAX = 600;
+const TILES = "camp-tiles", TILE_MAX = 1500;
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   // map tiles: cache-first so areas you've looked at still show offline (kept to the last ~600 tiles)
-  if (/^tile\.(openstreetmap|opentopomap)\.org$/.test(url.hostname) && e.request.method === "GET") {
-    e.respondWith(caches.open(TILES).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      if (res.ok) { c.put(e.request, res.clone()); c.keys().then(k => { if (k.length > TILE_MAX) k.slice(0, k.length - TILE_MAX).forEach(r => c.delete(r)); }); }
+  if (/(^|\.)tile\.(openstreetmap|opentopomap)\.org$/.test(url.hostname) && e.request.method === "GET") {
+    const key = url.href;
+    e.respondWith(caches.open(TILES).then(c => c.match(key).then(hit => hit || fetch(key, { mode: "cors", credentials: "omit" }).catch(() => fetch(e.request)).then(res => {
+      if (res.ok) { c.put(key, res.clone()); c.keys().then(k => { if (k.length > TILE_MAX) k.slice(0, k.length - TILE_MAX).forEach(r => c.delete(r)); }); }
       return res;
     }))));
     return;

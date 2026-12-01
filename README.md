@@ -2,6 +2,42 @@
 
 A single-page camping kit planner: open `index.html` in any browser (phone or desktop). No install or internet needed, and your data is saved in the browser.
 
+## 🏕️ Trip (home screen)
+The app now opens on your **next night out**:
+- **Go / Go carefully / Not like this:** a verdict for the chosen date, loadout and place, with the reasons and **one fix** you can apply in a tap (pack the missing item, swap to the warmer bag, switch loadout, or fetch the forecast).
+- **Cold-bag warning:** says plainly when your sleeping bag's limit is above tonight's low, and which of your bags is the right one.
+- **Hypothermia signs and when to bail** appear whenever the forecast is colder than your kit.
+- **Quick actions:** Start trip (asks for a back-by time and sends your plan), Tell someone, Night mode, I'm home, Morning log, My spots.
+- **Alerts:** past your back-by time, kit that went away wet (dry it in 2–3 days), borrowed kit to give back, items needing repair, low gas, low power bank, no recent backup.
+- **🚆 Getting there:** how you're travelling, travel time, walk-in distance, last train/bus back and first one home, and where you parked or locked the bike. Gives a **leave-by time** so you arrive about 45 minutes before sunset to scout. The details go into your check-in message.
+- **✅ Before you leave:** bright kit to cover (from colours), red-light check, forecast, check-in sent, phone and power bank charged, gas, shelter dry and complete, water, smell-proof food, rubbish bag, a way home, plus extras for the trip type (solo stealth, with a mate, shakedown, woodland hammock, winter, canal).
+- **👥 Going with a mate:** tick the shared kit they carry, and their share comes off your pack weight everywhere.
+- **🔋 Kit condition:** power bank charge, gas left, when each shelter was last re-proofed, and wet/dried.
+- **🛒 Shopping list:** wishlist items, missing essentials and things you wished you'd brought, with Decathlon / Mountain Warehouse / Go Outdoors links. Copy it as a list.
+- **💾 Saved setups:** a loadout plus trip type you can reuse in one tap.
+- **🔎 Search** across kit, loadouts, trips and spots.
+
+## 🗺️ My spots
+- **Pins** for places you've camped or scouted (tap the map, or use GPS when you're there), with stars, tags (hidden, flat, water near, signal, dog walkers, livestock, permission, sheltered), when people come by, and notes.
+- **🔥 marks spots where you were seen.** The morning log sets it automatically, so you know to rest them.
+- **Use for next trip** sets the forecast place. There are also directions and a search for 💧 water, toilets, pubs and cafés within 1.5 km.
+- **⬇️ Save map offline** caches the map around a spot for no-signal use. Your nights show as 🌙 on the same map.
+
+## 🌙 Night mode
+- **Black and red screen:** big clock, first light countdown, and a **vibrate alarm 30 minutes before first light**. It keeps the screen awake, but set your phone's own alarm too.
+- **📍 Where am I:** your **OS grid reference** and coordinates, worked out on the phone with no signal, ready for 999.
+- **Buttons:** 👍 I'm OK message, 🥶 cold signs, 🔋 battery tips for the night's temperature, 🚪 bail plan (last train, where you left the bike).
+
+## 📝 Morning-after log
+- **About 30 seconds:** how warm you were, whether anyone bothered you, the actual low, 👍/👎 for your key kit, what got packed wet, what you wished you'd brought (added to the loadout for next time) and which spot.
+- **Feeds** your warmth calibration, drying reminders, the spot's history, and **Trips → Your nights out**: nights this year, coldest night, km walked in, most-used loadout, pack weight over time, best and worst kit, and a map of every night.
+
+## Other
+- **Kit editor** has a **Borrowed from** field (it reminds you to give it back).
+- **Data → 📤 Share backup file** sends it to Google Drive, email or WhatsApp-to-self. The home screen reminds you if you haven't backed up in 2 weeks.
+- **Offline map tiles** are now actually cached (up to about 1,500).
+- **Pitch Dark** has moved off the tab bar. It's at the bottom of the Trip screen.
+
 ## What it does
 
 - **🤖 Add with AI** (Kit tab): copy a ready-made prompt into ChatGPT, Claude, Gemini or any AI chat, then tell it what you own. It looks up weights, sleeping-bag temperatures and mat R-values, rates rain/wind/bug protection on the app's scales, and sorts everything into the app's categories. The prompt lists the kit already in the app, so the AI won't add duplicates and can send *updates* (e.g. a weight you've measured). Paste its reply back in; you see a preview, likely duplicates are unticked, and nothing is added until you confirm (with undo).

@@ -235,18 +235,43 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .kitrow{position:relative}.kitrow .incbox{flex:0 0 26px;height:26px;border-radius:8px;border:2px solid #5a6b80;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0b1a10;margin-right:8px;align-self:center}
 .kitrow.inc .incbox{background:var(--ok);border-color:var(--ok)}.kitrow.inc{box-shadow:inset 3px 0 0 var(--ok)}
 .edbtn{display:block;margin:6px 0 0 auto;background:none;border:1px solid #fff2;border-radius:8px;padding:4px 8px;font-size:14px}
+
+/* trip home */
+.hero h2{font-size:20px}.verdict{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #fff2}.verdict ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.verdict.p-ok{background:#1d3b27}.verdict.p-warn{background:#3d3418}.verdict.p-bad{background:#4a1f1f}.verdict>b{font-size:18px}
+.coldbag{margin-top:8px;font-size:14px;padding:8px;border-radius:8px;background:#0f2742;border:1px solid #4f8ad5}
+.hacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.hacts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:22px;border-radius:12px}
+.hacts button span{font-size:12px}.hacts button.on{background:#1d3b27;border-color:var(--ok)}
+.halert{margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;display:flex;flex-direction:column;gap:6px}.halert.bad{background:#4a1f1f;border:1px solid #c0504d}.halert.warn{background:#3d3418;border:1px solid #b8923a}.halert.info{background:#1c2c44;border:1px solid #3d6aa8}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}.chk input{width:auto;margin-top:3px}.chk.on span{opacity:.55;text-decoration:line-through}
+.sres{display:block;width:100%;text-align:left;margin:4px 0;padding:9px 10px;border-radius:10px;font-size:14px}.sres small{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.stats div{background:#ffffff0d;border-radius:10px;padding:8px}.stats b{display:block;font-size:20px}.stats span{font-size:12px;color:var(--muted)}
+.mlog h3{margin:14px 0 6px;font-size:15px}.mlrow{display:flex;flex-wrap:wrap;gap:6px}.mlrow .tog.on,.mlkit .tog.on{background:#2e5a3a;border-color:var(--ok)}.mlkit{display:flex;gap:6px;align-items:center;margin:4px 0;font-size:14px}.mlkit span{flex:1}
+/* night mode */
+#nightOv{position:fixed;inset:0;z-index:200;background:#000;color:#b3261e;display:flex;flex-direction:column;padding:16px;overflow:auto}#nightOv[hidden]{display:none}
+#nightOv button{background:#140000;color:#d33;border:1px solid #4a0000;border-radius:12px;padding:14px 8px;font-size:15px}#nightOv button.on{background:#3a0000}
+.nm-top{display:flex;justify-content:flex-end}.nm-clock{font-size:72px;font-weight:200;text-align:center;margin-top:10px}.nm-sub{text-align:center;margin-bottom:14px}
+.nm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nm-out{margin-top:14px;font-size:15px;line-height:1.5}.nm-out ul{padding-left:18px}.nm-big{font-size:26px;font-weight:600}
+body.nm-on,body.sp-on{overflow:hidden}
+/* spots */
+#spotsOv{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column}#spotsOv[hidden]{display:none}
+.sp-top{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px}.sp-map{height:46vh;min-height:240px}.sp-bar{display:flex;gap:8px;align-items:center;padding:8px 12px}
+.sp-panel{flex:1;overflow:auto;padding:0 12px 20px}
+#tabs button[hidden]{display:none!important}.sp-map{position:relative}#homeRoot a,#spotsOv a:not(.btn){color:#8ec5ff}#hSearch{width:100%}
+label.chk{display:flex!important;flex-direction:row}label.chk input{width:auto!important;flex:0 0 auto;margin:3px 0 0}.sp-top label{display:flex!important;gap:6px;align-items:center;margin:0}.sp-top label input{width:auto!important}
 </style>
 </head>
 <body>
 <header>
   <div class="row"><h1 class="grow">🏕️ Camp Kit Planner</h1><button id="hdrInstall" class="tog pri" hidden>📲 Install</button><select id="hdrSel" title="Active class" style="max-width:48vw"></select></div>
   <nav id="tabs">
-    <button data-v="kit" class="on"><span class="ic">🎒</span>Kit</button>
+    <button data-v="home" class="on"><span class="ic">🏕️</span>Trip</button>
+    <button data-v="kit"><span class="ic">🎒</span>Kit</button>
     <button data-v="classes"><span class="ic">🧩</span>Classes</button>
     <button data-v="pack"><span class="ic">✅</span>Pack</button>
     <button data-v="weather"><span class="ic">🗺️</span>Plan</button>
     <button data-v="food"><span class="ic">🍲</span>Food</button>
-    <button data-v="play"><span class="ic">🌑</span>Play</button>
+    <button data-v="play" hidden><span class="ic">🌑</span>Play</button>
     <button data-v="trips"><span class="ic">📓</span>Trips</button>
     <button data-v="data" class="cog" title="Data, backup and install" aria-label="Data, backup and install"><span class="ic">⚙️</span></button>
   </nav>
@@ -254,8 +279,9 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 
 <main>
 <!-- KIT -->
-<section class="view on" id="v-kit">
-  <div id="welcome"></div>
+<div id="welcome" class="wrapw"></div>
+<section class="view on" id="v-home"><div id="homeRoot"></div></section>
+<section class="view" id="v-kit">
   <div class="card">
     <div class="row">
       <input id="kitSearch" class="grow" placeholder="Search kit…">
@@ -504,7 +530,7 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
   </details>
   <details class="card sec" data-sec="export" open>
     <summary><span class="st">⬇️ Back up &amp; export</span></summary>
-    <div class="row" style="margin-top:8px"><button class="pri" id="expAll">Full backup (JSON)</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="expAll">Full backup (JSON)</button><button id="shareBk">📤 Share backup file</button></div>
     <details class="sub" data-sec="exportMore"><summary>Other exports</summary>
       <div class="row" style="margin-top:8px">
         <button id="expInvCsv">Kit list (CSV)</button>
@@ -656,6 +682,7 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
         <label>Status<select name="status"><option value="active">Active</option><option value="retired">Retired / spare</option><option value="wishlist">Wishlist (don't own yet)</option></select></label>
         <label>Condition<select name="condition"><option value="good">Good</option><option value="worn">Worn — keep an eye on it</option><option value="repair">Needs repair</option></select></label>
         <label>Lent to / away<input name="lent" placeholder="e.g. Tom, until June"></label>
+        <label>Borrowed from<input name="borrowed" placeholder="e.g. Dad (give back after the trip)"></label>
         <label>Wishlist: replaces…<select name="replaces" id="dlgReplaces"></select></label>
         <label>Price (£)<input type="number" name="price" min="0" step="0.01"></label>
       </div>
@@ -1377,6 +1404,8 @@ function chipsFor(it,compact){
   const ch=[];
   if(it.status==="retired") ch.push('<span class="chip ret">retired</span>');
   if(it.status==="wishlist"){ch.push('<span class="chip wish">wishlist</span>'); const r=item(it.replaces); if(r){const d=it.g-r.g; ch.push(`<span class="chip wish">vs ${esc(r.name.split(" ").slice(0,3).join(" "))}: ${d<0?"saves "+fmtW(-d):"+"+fmtW(d)}</span>`);} if(+it.price) ch.push(`<span class="chip">£${(+it.price).toFixed(2)}</span>`);}
+  if(it.borrowed) ch.push(`<span class="chip" style="background:#2f3b5a;color:#cfe0ff">🤝 borrowed: ${esc(it.borrowed)}</span>`);
+  if(it.wet) ch.push(`<span class="chip rep">💧 needs drying</span>`);
   if(it.lent) ch.push(`<span class="chip rep" style="background:#3b2f5a;color:#dcd0ff">📤 lent: ${esc(it.lent)}</span>`);
   if(it.condition==="repair") ch.push('<span class="chip rep">needs repair</span>');
   if(it.condition==="worn") ch.push('<span class="chip rep" style="background:#5a4c18;color:#ffe9a3">worn</span>');
@@ -1664,10 +1693,10 @@ function renderSumbar(){
    ${+wx.stealth?(()=>{const s=stealth(c);return `<span class="pill ${s.ok?"p-ok":"p-warn"}">🥷 ${s.score}</span>`;})():""}
    ${(()=>{const g=packCount()?essentialGaps(c):0;return g?`<span class="pill p-bad">${g} essential${g>1?"s":""} missing</span>`:"";})()}`;
 }
-let currentView="kit";
+let currentView="home";
 function render(){
   renderSumbar(); renderClassSel(); renderWelcome();
-  ({kit:renderKit,classes:renderClasses,pack:renderPack,weather:renderWeather,trips:renderTrips,food:renderFood,play:renderPlay}[currentView]||(()=>{}))();
+  ({home:renderHome,kit:renderKit,classes:renderClasses,pack:renderPack,weather:renderWeather,trips:renderTrips,food:renderFood,play:renderPlay}[currentView]||(()=>{}))();
   if(currentView!=="play") document.body.classList.remove("nightmode");
 }
 function showView(v){
@@ -1760,7 +1789,7 @@ function fillForm(it){
   const f=form.elements;
   if(it.cat&&![...f.cat.options].some(o=>o.value===it.cat)) f.cat.insertAdjacentHTML("beforeend",`<option>${esc(it.cat)}</option>`);
   f.name.value=it.name||"";f.cat.value=it.cat||"Other";f.qty.value=it.qty??1;f.g.value=it.g??100;f.status.value=it.status||"active";f.kind.value=it.kind||"other";
-  f.condition.value=it.condition||"good";f.lent.value=it.lent||"";f.measured.checked=!!it.measured;f.price.value=it.price??"";
+  f.condition.value=it.condition||"good";f.lent.value=it.lent||"";f.borrowed.value=it.borrowed||"";f.measured.checked=!!it.measured;f.price.value=it.price??"";
   f.replaces.innerHTML=`<option value="">—</option>`+S.inv.filter(x=>x.status!=="wishlist"&&(!editing||x.id!==editing.id)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
   f.replaces.value=it.replaces||"";
   f.shelter.value=it.shelter||"";f.rain.value=it.rain??"";f.wind.value=it.wind??"";f.bug.value=it.bug??"";f.warmth.value=it.warmth??"";
@@ -1789,7 +1818,7 @@ dlg.addEventListener("close",async()=>{
   if(dlg.returnValue!=="save") return;
   const f=form.elements, num=v=>v===""?undefined:+v;
   const data={name:f.name.value.trim(),cat:f.cat.value,qty:Math.max(0,Math.round(+f.qty.value||0)),g:Math.max(0,+f.g.value||0),status:f.status.value,kind:f.kind.value,
-    condition:f.condition.value,lent:f.lent.value.trim()||undefined,measured:f.measured.checked,price:num(f.price.value),replaces:f.replaces.value||undefined,
+    condition:f.condition.value,lent:f.lent.value.trim()||undefined,borrowed:f.borrowed.value.trim()||undefined,measured:f.measured.checked,price:num(f.price.value),replaces:f.replaces.value||undefined,
     shelter:f.shelter.value||undefined,rain:num(f.rain.value),wind:num(f.wind.value),bug:num(f.bug.value),warmth:num(f.warmth.value),r:num(f.r.value),
     comfort:num(f.comfort.value),limit:num(f.limit.value),vis:num(f.vis.value),profile:num(f.profile.value),redlight:f.redlight.checked||undefined,seasons:f.seasons.value.split(",").map(s=>s.trim()).filter(Boolean),notes:f.notes.value.trim()};
   if(!data.name) return;
@@ -1831,7 +1860,7 @@ $("#expClassCsv").onclick=()=>{const c=cls(),R=buildReport(c);const h=["Name","C
   download(`class-${slug(c.name)}.csv`,toCsv([h,...rows]),"text/csv");};
 $("#expTrips").onclick=()=>download("camp-trips.csv",toCsv([["Date","Location","Class","Actual low °C","Predicted comfort °C","Felt (-2..2)","Pack (g)","Notes"],
   ...S.trips.map(t=>[t.date,t.loc,t.className,t.low,t.rating.toFixed(1),t.felt,Math.round(t.weight||0),t.notes])]),"text/csv");
-$("#expAll").onclick=()=>download("camp-planner-backup.json",JSON.stringify(Object.assign({type:"backup",exported:new Date().toISOString()},S),null,2),"application/json");
+$("#expAll").onclick=()=>{ S.lastBackup=Date.now(); save(); }; $("#expAll").addEventListener("click",()=>download("camp-planner-backup.json",JSON.stringify(Object.assign({type:"backup",exported:new Date().toISOString()},S),null,2),"application/json"));
 $("#impFile").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
@@ -2575,6 +2604,353 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigat
 /* keep "⋯" menus on screen: open rightwards when the button sits on the left */
 document.addEventListener("toggle",e=>{ const d=e.target; if(!d.classList||!d.classList.contains("menu")||!d.open) return; const pop=d.querySelector(".menu-pop"); if(!pop) return;
   pop.style.left=""; pop.style.right=""; const r=pop.getBoundingClientRect(); if(r.left<8){ pop.style.left="0"; pop.style.right="auto"; } else if(r.right>innerWidth-8){ pop.style.right="0"; pop.style.left="auto"; } },true);
+/* ============================================================
+   TRIP HOME + EVERYTHING A UK WILD/STEALTH CAMPER WANTS
+   pre-trip Go/No-go · getting there · before-you-leave checks · two-person split
+   shopping list · kit condition · alerts · search · spots map · night mode
+   morning-after log · kit reviews · stats · backup reminders
+   ============================================================ */
+const TRIP_TYPES={
+  stealth:{n:"🥷 Solo stealth",x:["Arrive in the last hour of light, pitch at dusk, gone by first light","No fire, no music, phone on silent (vibrate only)","Pick a bail-out spot and a route home in the dark"]},
+  buddy:{n:"👥 With a mate",x:["Split the shared kit (see Going with a mate)","Agree a meeting point if you get separated","Both phones charged, both know the plan"]},
+  shakedown:{n:"🧪 Kit shakedown",x:["Stay within an hour's walk of home","Note everything that annoys you for the morning log","Try one new thing (new layer, new pitch, no lantern…)"]},
+  hammock:{n:"🌳 Woodland hammock",x:["Wide tree straps (protect the bark)","Foam mat or underquilt under you: cold comes from below","Check overhead for dead branches before you hang"]},
+  winter:{n:"❄️ Winter night",x:["Gas canister and phone inside the sleeping bag overnight","Dry spare gloves and socks in a dry bag","Hot water bottle (boil, bottle, sock) before you sleep"]},
+  canal:{n:"🛶 Canal / towpath",x:["Not on the towpath itself (Canal & River Trust land)","Expect anglers at dawn and boaters' dogs","Midge net May–September"]}};
+function T(){ S.trip=S.trip||{}; const t=S.trip; t.checks=t.checks||{}; t.mate=t.mate||{on:false,carries:{}}; if(!t.date) t.date=(cls().wx&&cls().wx.date)||todayISO(); if(!t.type) t.type="stealth"; return t; }
+function tripPlace(c){ const t=T(), sp=(S.spots||[]).find(s=>s.id===t.spotId); return sp?{lat:sp.lat,lon:sp.lon,name:sp.name}:planPlace(c); }
+const isBright=it=>(+it.vis>=3)||/yellow|orange|fluor|neon|hi-?vis|bright|white|\bred\b|teal|pink/i.test(it.colour||"");
+const daysAgo=iso=>Math.floor((Date.now()-new Date(iso+"T12:00:00Z"))/864e5);
+
+/* ---------- verdict ---------- */
+function tripVerdict(c){
+  const t=thermal(c), kc=kitCheck(c), w=warnings(c), W=weights(c), wx=c.wx, low=+wx.low, out={lvl:"go",why:[],fix:null,cold:null};
+  const bad=kc.ess.filter(e=>e.lvl==="bad"&&e.status!=="packed"), badW=w.filter(x=>x[0]==="bad"&&!/Lots of spare/.test(x[1]));
+  const stale=!wx.date||wx.date!==T().date;
+  if(isDayTrip(c)){ out.why.push("Day trip: no overnight kit needed."); }
+  else {
+    if(t.margin<-3){ out.lvl="nogo"; out.why.push(`Too cold: your kit is good to about ${t.rating.toFixed(0)}°C and the low is ${low}°C.`); }
+    else if(t.margin<0){ out.lvl="caution"; out.why.push(`Borderline: kit good to about ${t.rating.toFixed(0)}°C vs a ${low}°C low. You'll be cold in the small hours.`); }
+    else out.why.push(`Warm enough: kit good to about ${t.rating.toFixed(0)}°C vs a ${low}°C low (${t.margin.toFixed(0)}°C spare).`);
+    const bag=classLines(c).map(l=>l.it).find(i=>i.kind==="bag");
+    if(bag&&(bag.limit!=null?+bag.limit:+bag.comfort-5)>low){ out.cold={bag,better:S.inv.filter(i=>avail(i)&&i.kind==="bag"&&i.id!==bag.id&&+i.comfort<+bag.comfort).sort((a,b)=>a.comfort-b.comfort)[0]}; if(out.lvl==="go") out.lvl="caution"; }
+  }
+  bad.forEach(e=>{ out.lvl="nogo"; out.why.push(`Missing: ${e.label}${e.status==="owned"?" (you own one)":""}.`); });
+  badW.slice(0,3).forEach(x=>{ if(out.lvl==="go") out.lvl="caution"; out.why.push(x[1]); });
+  if(W.pack>15000){ if(out.lvl==="go") out.lvl="caution"; out.why.push(`Heavy: ${kg(W.pack)} on your back.`); }
+  if(stale&&out.lvl==='go') out.lvl='caution';
+  if(stale) out.why.unshift(`⚠️ The forecast here is ${wx.date?"for "+dayLabel(wx.date):"not loaded"}, not ${dayLabel(T().date)}. Check it on Plan.`);
+  // the one fix
+  const ownedBad=bad.find(e=>e.status==="owned"&&e.it);
+  if(ownedBad) out.fix={t:`Pack your ${ownedBad.it.name}`,a:"pack",id:ownedBad.it.id};
+  else if(out.cold&&out.cold.better) out.fix={t:`Swap to your ${out.cold.better.name} (comfort ${out.cold.better.comfort}°C)`,a:"swap",id:out.cold.better.id,old:out.cold.bag.id};
+  else if(t.margin<0&&!isDayTrip(c)){ const wo=warmthOptions(c)[0]; const alt=S.classes.filter(x=>x.id!==c.id&&!isDayTrip(x)).map(x=>({x,m:thermal(withLow(x,low)).margin})).sort((a,b)=>b.m-a.m)[0];
+    if(wo) out.fix={t:`Add your ${wo.it.name} (+${wo.d.toFixed(1)}°C)`,a:"pack",id:wo.it.id}; else if(alt&&alt.m>t.margin+2) out.fix={t:`Take “${alt.x.name}” instead (${alt.m>=0?"+":""}${alt.m.toFixed(0)}°C spare)`,a:"class",id:alt.x.id}; }
+  else if(stale) out.fix={t:"Check the forecast for this date",a:"plan"};
+  return out; }
+function withLow(c,low){ const x=clone(c); x.wx=Object.assign({},x.wx,{low}); return x; }
+
+/* ---------- pieces of the home screen ---------- */
+function homeAlerts(){ const t=T(), a=[], now=Date.now();
+  if(t.started&&!t.home&&t.backBy&&now>new Date(t.backBy).getTime()) a.push(["bad",`⏰ You're past your back-by time (${new Date(t.backBy).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"})}). If you're home, tap <b>I'm home</b>. If not, message your contact now.`,`<button class="pri" data-h="home">✅ I'm home</button> <button data-h="share">📤 Message</button>`]);
+  S.inv.filter(i=>i.wet&&usable(i)).forEach(i=>a.push(["warn",`💧 Dry your <b>${esc(i.name)}</b>: it went away wet ${daysAgo(i.wet)===0?"today":daysAgo(i.wet)+" days ago"}. Mould starts in 2–3 days.`,`<button data-h="dried" data-id="${i.id}">Dried ✓</button>`]));
+  S.inv.filter(i=>i.borrowed&&usable(i)).forEach(i=>a.push(["info",`🤝 Borrowed: <b>${esc(i.name)}</b> from ${esc(i.borrowed)}.`,`<button data-h="returned" data-id="${i.id}">Given back</button>`]));
+  S.inv.filter(i=>i.condition==="repair"&&usable(i)).forEach(i=>a.push(["warn",`🔧 <b>${esc(i.name)}</b> needs repair.`,""]));
+  const c=cls(), f=fuelPlan(c); if(f.have&&f.need&&f.have<f.needR) a.push(["warn",`🔥 Only ${Math.round(f.have)} g of gas for ~${Math.round(f.needR)} g needed.`,""]);
+  S.inv.filter(i=>/power ?bank/i.test(i.name)&&usable(i)&&i.charge!=null&&+i.charge<60).forEach(i=>a.push(["warn",`🔋 ${esc(i.name)} is at ${i.charge}%. Charge it.`,""]));
+  if(S.inv.length&&(!S.lastBackup||now-S.lastBackup>14*864e5)) a.push(["info",`💾 ${S.lastBackup?"No backup for "+Math.floor((now-S.lastBackup)/864e5)+" days":"You've never backed up"}. Everything lives on this phone only.`,`<button data-h="backup">Back up now</button>`]);
+  return a.length?a.map(([l,m,b])=>`<div class="halert ${l}"><div>${m}</div>${b?`<div class="row">${b}</div>`:""}</div>`).join(""):""; }
+function preLeave(c){ const t=T(), lines=classLines(c), K=it=>lines.some(l=>l.it.id===it.id), out=[];
+  lines.filter(l=>isBright(l.it)).forEach(l=>out.push(["bright_"+l.it.id,`🎨 Cover or swap: <b>${esc(l.it.name)}</b> (${esc(l.it.colour||"bright")}). Keep it inside the pack.`]));
+  if(lines.some(l=>/torch|lamp/i.test(l.it.name))&&!lines.some(l=>l.it.redlight)) out.push(["redlight","🔴 No red light packed: use dim mode and cup your hand over it near paths."]);
+  out.push(["forecast","🌦️ Forecast checked today"],["checkin","📤 Plan sent to someone (Tell someone)"],["phone","📱 Phone charged, offline map downloaded (OS Maps / HiiKER)"]);
+  lines.filter(l=>/power ?bank/i.test(l.it.name)).forEach(l=>out.push(["pb_"+l.it.id,`🔋 ${esc(l.it.name)} charged${l.it.charge!=null?` (now ${l.it.charge}%)`:""}`]));
+  if(lines.some(l=>isGas(l.it))) out.push(["gas",`🔥 Gas: enough left (${c.wx.gasLeft??"?"} g)`]);
+  lines.filter(l=>l.it.kind==="shelter"&&["tent","tarp","bivvy"].includes(l.it.shelter)).forEach(l=>out.push(["dry_"+l.it.id,`⛺ ${esc(l.it.name)} dry and complete (pegs, poles, guys)${l.it.wet?" ⚠️ still marked wet":""}`]));
+  out.push(["water",`💧 Water filled (${c.wx.water||2} L)`],["food","🍫 Food in a smell-proof bag"],["rubbish","🗑️ Rubbish bag to pack everything out"],["money","💷 Card/cash and a way home if you bail"]);
+  (TRIP_TYPES[t.type]||TRIP_TYPES.stealth).x.forEach((x,i)=>out.push(["tt_"+t.type+i,"• "+esc(x)]));
+  return out; }
+function mateHTML(c){ const t=T(), m=t.mate, lines=classLines(c), cand=lines.filter(l=>l.it.kind==="shelter"&&l.it.shelter==="tent"||RX.stove.test(l.it.name)||isGas(l.it)||/mess|pot|first aid|filter|power ?bank|trowel|knot|lantern|tarp/i.test(l.it.name));
+  const mg=cand.filter(l=>m.carries[l.it.id]).reduce((s,l)=>s+itemW(l.it,c)*l.q,0), W=weights(c);
+  return `<label class="chk" style="align-items:center"><input type="checkbox" id="mateOn" ${m.on?"checked":""}><span>Someone's coming</span></label>${m.on?`<input id="mateName" placeholder="their name" value="${esc(m.name||"")}">`:""}
+   ${m.on?`<p class="small muted" style="margin:6px 0">Tick the shared kit they're carrying:</p>${cand.map(l=>`<label class="chk"><input type="checkbox" data-mate="${l.it.id}" ${m.carries[l.it.id]?"checked":""}><span style="flex:1">${esc(l.it.name)}</span><span class="muted">${fmtW(itemW(l.it,c)*l.q)}</span></label>`).join("")||`<p class="small muted">No shared kit in this loadout.</p>`}
+   <div class="row" style="margin-top:6px"><span class="pill p-ok">You carry ${kg(W.pack-mg)}</span><span class="pill">${esc(m.name||"Your mate")} carries ${kg(mg)} of yours</span></div>`:""}`; }
+function shopHTML(c){ const items=[];
+  S.inv.filter(i=>i.status==="wishlist").forEach(i=>items.push({n:i.name,why:i.replaces&&item(i.replaces)?`replaces ${item(i.replaces).name}`:"wishlist",p:i.price}));
+  kitCheck(c).ess.filter(e=>e.status==="missing").forEach(e=>{ if(!items.some(x=>x.n===e.label)) items.push({n:e.label,why:"missing essential"}); });
+  (S.trips||[]).slice(-6).forEach(t=>(t.wishText||"").split(/,|\n/).map(x=>x.trim()).filter(Boolean).forEach(w=>{ if(!items.some(x=>x.n.toLowerCase()===w.toLowerCase())) items.push({n:w,why:`wished for after ${t.loc||dayLabel(t.date)}`}); }));
+  const L=(n,site)=>`https://www.google.com/search?q=${encodeURIComponent(n+" site:"+site)}`;
+  const total=items.reduce((s,i)=>s+(+i.p||0),0);
+  return items.length?`${items.map(i=>`<div class="item"><div class="nm"><b>${esc(i.n)}</b><span class="small muted">${esc(i.why)}${i.p?` · £${(+i.p).toFixed(2)}`:""}</span><span class="small"><a href="${L(i.n,"decathlon.co.uk")}" target="_blank" rel="noopener">Decathlon</a> · <a href="${L(i.n,"mountainwarehouse.com")}" target="_blank" rel="noopener">Mountain Warehouse</a> · <a href="${L(i.n,"gooutdoors.co.uk")}" target="_blank" rel="noopener">Go Outdoors</a></span></div></div>`).join("")}
+   <div class="row" style="margin-top:8px">${total?`<span class="pill">Wishlist £${total.toFixed(2)}</span>`:""}<button id="shopCopy">Copy list</button></div>`:`<p class="small muted">Nothing on your list. Wishlist items, missing essentials and things you wished you'd brought show up here.</p>`; }
+function condHTML(c){ const pbs=S.inv.filter(i=>/power ?bank/i.test(i.name)&&usable(i)), sh=S.inv.filter(i=>i.kind==="shelter"&&usable(i)&&["tent","tarp","bivvy"].includes(i.shelter));
+  return `${pbs.map(i=>`<label class="small">🔋 ${esc(i.name)}: <b id="pbv_${i.id}">${i.charge??"?"}%</b><input type="range" min="0" max="100" step="5" value="${i.charge??100}" data-charge="${i.id}"></label>`).join("")}
+   <label class="small">🔥 Gas left in your canister (g)<input type="number" id="gasLeftH" value="${c.wx.gasLeft??230}" min="0" max="450" step="10"></label>
+   ${sh.map(i=>`<div class="item"><div class="nm"><b>⛺ ${esc(i.name)}</b><span class="small muted">${i.proofed?`Proofed ${dayLabel(i.proofed)} (${Math.floor(daysAgo(i.proofed)/30)} months ago)`:"Never re-proofed"}${i.wet?" · 💧 wet":""}</span></div><button class="tog" data-proofed="${i.id}">Proofed today</button>${i.wet?`<button class="tog" data-h="dried" data-id="${i.id}">Dried ✓</button>`:`<button class="tog" data-wet="${i.id}">Went away wet</button>`}</div>`).join("")}
+   <p class="small muted">Re-proof a tent or bivvy about once a year, or when rain stops beading on it.</p>`; }
+function gettingHTML(c){ const t=T(), P=tripPlace(c), d=t.date, sun=P&&sunAt(P.lat,P.lon,d,-0.833), mins=+t.travelMin||0;
+  const leave=sun&&mins?(()=>{ const [h,m]=sun.set.split(":").map(Number); let x=h*60+m-45-mins; x=(x+1440)%1440; return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0"); })():null;
+  return `<div class="grid2">
+    <label>Going from<input id="tgFrom" value="${esc(t.from||"Home")}"></label>
+    <label>How<select id="tgMode">${["🚶 Walk","🚆 Train + walk","🚌 Bus + walk","🚲 Bike","🚗 Car / lift"].map(x=>`<option ${t.mode===x?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label>Travel time (min)<input type="number" id="tgMin" value="${t.travelMin||""}" min="0" step="5" placeholder="e.g. 75"></label>
+    <label>Walk-in (km)<input type="number" id="tgKm" value="${t.km||""}" min="0" step="0.5" placeholder="e.g. 6"></label>
+    <label>Last train/bus back (if you bail)<input type="time" id="tgLast" value="${t.lastBack||""}"></label>
+    <label>First train/bus home<input type="time" id="tgFirst" value="${t.firstHome||""}"></label>
+    <label style="grid-column:1/-1">Parked / bike locked / notes<input id="tgPark" value="${esc(t.park||"")}" placeholder="e.g. bike locked at Hurleston bridge 97"></label></div>
+   ${sun?`<p class="small" style="margin-top:6px">Sunset ${sun.set}. ${leave?`<b>Leave by ${leave}</b> to arrive about 45 minutes before sunset, with time to scout before you pitch.`:"Add your travel time to get a leave-by time."}</p>`:`<p class="small muted">Pick a spot or a place on Plan to get sunset and a leave-by time.</p>`}`; }
+
+/* ---------- search ---------- */
+function searchAll(q){ q=q.trim().toLowerCase(); if(q.length<2) return ""; const hit=s=>String(s||"").toLowerCase().includes(q), R=[];
+  S.inv.forEach(i=>{ if(hit(i.name)||hit(i.notes)||hit(i.colour)) R.push(`<button class="sres" data-sr="item" data-id="${i.id}">🎒 ${esc(i.name)} <small>${esc(i.cat)}</small></button>`); });
+  S.classes.forEach(c=>{ if(hit(c.name)) R.push(`<button class="sres" data-sr="class" data-id="${c.id}">🧩 ${esc(c.name)}</button>`); });
+  (S.trips||[]).forEach(t=>{ if(hit(t.loc)||hit(t.notes)||hit(t.className)) R.push(`<button class="sres" data-sr="trip">📓 ${dayLabel(t.date)} · ${esc(t.loc||t.className)}</button>`); });
+  (S.spots||[]).forEach(s=>{ if(hit(s.name)||hit(s.notes)) R.push(`<button class="sres" data-sr="spot" data-id="${s.id}">📍 ${esc(s.name)}</button>`); });
+  return R.length?R.slice(0,30).join(""):`<p class="small muted">Nothing found.</p>`; }
+
+/* ---------- render ---------- */
+function renderHome(){
+  const c=cls(), t=T(), v=tripVerdict(c), P=tripPlace(c), dk=P?sunAt(P.lat,P.lon,t.date,-6):null, s2=P?sunAt(P.lat,P.lon,addDays(t.date,1),-6):null;
+  const opts=S.classes.map(x=>`<option value="${x.id}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join(""), V={go:["✅ Go","p-ok"],caution:["⚠️ Go, carefully","p-warn"],nogo:["⛔ Not like this","p-bad"]}[v.lvl];
+  const pl=preLeave(c), done=pl.filter(([k])=>t.checks[k]).length, sp=(S.spots||[]).find(s=>s.id===t.spotId);
+  $("#homeRoot").innerHTML=`${homeAlerts()}
+  <div class="card hero">
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Next night out</h2><input type="date" id="hDate" value="${t.date}" style="width:auto"></div>
+    <div class="grid2" style="margin-top:8px"><label>Loadout<select id="hClass">${opts}</select></label><label>Trip type<select id="hType">${Object.entries(TRIP_TYPES).map(([k,x])=>`<option value="${k}" ${t.type===k?"selected":""}>${x.n}</option>`).join("")}</select></label></div>
+    <p class="small" style="margin:6px 0">📍 ${sp?`<b>${esc(sp.name)}</b>`:P?esc(P.name||"Plan location"):"No place yet"} · <a href="#" data-h="spots">${sp?"change":"pick a spot"}</a>${dk?` · torch from ${dk.set} · first light ${s2?s2.rise:"–"}`:""}</p>
+    <div class="verdict ${V[1]}"><b>${V[0]}</b><ul>${v.why.map(x=>`<li>${x}</li>`).join("")}</ul>
+      ${v.cold?`<div class="coldbag">🥶 <b>Your ${esc(v.cold.bag.name)}</b> is only comfortable to ${v.cold.bag.comfort}°C${v.cold.bag.limit!=null?` (limit ${v.cold.bag.limit}°C)`:""}. Tonight's low is ${c.wx.low}°C.${v.cold.better?` Your <b>${esc(v.cold.better.name)}</b> (comfort ${v.cold.better.comfort}°C) is the one for this.`:" Layers and mats help, but this bag is the weak link."}</div>`:""}
+      ${v.fix?`<div class="row" style="margin-top:8px"><span class="small"><b>One fix:</b> ${esc(v.fix.t)}</span><button class="pri" data-h="fix">Do it</button></div>`:""}</div>
+    <div class="row" style="margin-top:6px"><span class="pill">${kg(weights(c).pack)}</span><span class="pill">${c.wx.low}°C low</span><span class="pill">${["dry","showers","heavy rain"][+c.wx.rain]||""}</span><span class="pill">${["calm","breezy","gusty"][+c.wx.wind]||""}</span></div>
+    ${v.lvl!=="go"&&!isDayTrip(c)&&thermal(c).margin<0?`<details class="sub"><summary class="small">🥶 Know the signs of hypothermia, and when to bail</summary>${COLD_HTML}</details>`:""}
+  </div>
+  <div class="hacts">
+    <button data-h="start" class="${t.started&&!t.home?"on":""}">🚶<span>${t.started&&!t.home?"Out now":"Start trip"}</span></button>
+    <button data-h="share">📤<span>Tell someone</span></button>
+    <button data-h="night">🌙<span>Night mode</span></button>
+    <button data-h="home">✅<span>I'm home</span></button>
+    <button data-h="log">📝<span>Morning log</span></button>
+    <button data-h="spots">🗺️<span>My spots</span></button>
+  </div>
+  <div class="card"><input id="hSearch" placeholder="🔎 Search kit, loadouts, trips, spots…" value="${esc(S._hq||"")}"><div id="hRes">${searchAll(S._hq||"")}</div></div>
+  ${sec("hGet","🚆 Getting there",T().travelMin?`${esc(t.mode||"")} · ${t.travelMin} min`:"leave-by time, last train back",gettingHTML(c),false)}
+  ${sec("hLeave","✅ Before you leave",`${done}/${pl.length} done`,`${pl.map(([k,txt])=>`<label class="chk ${t.checks[k]?"on":""}"><input type="checkbox" data-chk="${k}" ${t.checks[k]?"checked":""}><span>${txt}</span></label>`).join("")}<button class="tog" data-h="resetchk" style="margin-top:6px">Clear ticks for a new trip</button>`,false)}
+  ${sec("hMate","👥 Going with a mate",t.mate.on?`with ${esc(t.mate.name||"a mate")}`:"split the shared kit",mateHTML(c),false)}
+  ${sec("hCond","🔋 Kit condition","gas, batteries, proofing, drying",condHTML(c),false)}
+  ${sec("hShop","🛒 Shopping list","from your wishlist and gaps",shopHTML(c),false)}
+  ${sec("hProf","💾 Saved setups",`${(S.profiles||[]).length} saved`,`${(S.profiles||[]).map(p=>`<div class="item"><div class="nm"><b>${esc(p.name)}</b><span class="small muted">${esc((S.classes.find(x=>x.id===p.classId)||{}).name||"?")} · ${(TRIP_TYPES[p.type]||{}).n||""}</span></div><button class="tog" data-prof="${p.id}">Use</button><button class="tog" data-profdel="${p.id}">✕</button></div>`).join("")}<button class="tog" data-h="saveprof">+ Save this loadout + trip type</button>`,false)}
+  <p class="small muted center" style="margin:14px 0"><a href="#" data-h="play">🎮 Rehearse a night in Pitch Dark</a></p>`;
+}
+const COLD_HTML=`<ul class="small"><li><b>Early:</b> shivering, cold hands that fumble zips, grumpy and making poor choices.</li><li><b>Getting serious:</b> violent shivering, stumbling, slurred words, confusion.</li><li><b>Danger:</b> shivering <b>stops</b> while still cold, drowsy, not making sense. Ring 999.</li></ul>
+ <ul class="small"><li>Get dry: change into dry base layers, hat on.</li><li>Insulate from the ground (that's where the heat goes) and get into the bag.</li><li>Eat something sugary, drink something warm, do sit-ups in the bag.</li><li>If you're still shaking after 20 minutes: pack up and walk out. Moving warms you, and bailing early is the skilled call.</li><li>999 → ask for Police, then Mountain Rescue. Give your grid reference (Night mode → Where am I).</li></ul>`;
+
+/* ---------- actions ---------- */
+function shareText(txt,title){ if(navigator.share) navigator.share({title,text:txt}).catch(()=>{}); else navigator.clipboard.writeText(txt).then(()=>toast("Copied. Paste it into a message"),()=>toast("Couldn't copy")); }
+function homeCheckin(){ const c=cls(); try{ return checkinText(c); }catch(e){ return `Camping ${dayLabel(T().date)}. Back by ${T().backBy||"(set on Plan)"}.`; } }
+$("#homeRoot").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-h],[data-sr],[data-prof],[data-profdel],[data-proofed],[data-wet]"); if(!b) return; e.preventDefault(); const h=b.dataset.h, t=T(), c=cls();
+  if(b.dataset.sr){ const k=b.dataset.sr; if(k==="item") return openItem(b.dataset.id); if(k==="class"){ S.active=b.dataset.id; save(); return showView("classes"); } if(k==="trip") return showView("trips"); if(k==="spot") return openSpots(b.dataset.id); }
+  if(b.dataset.prof){ const p=S.profiles.find(x=>x.id===b.dataset.prof); if(p){ if(S.classes.some(x=>x.id===p.classId)) S.active=p.classId; t.type=p.type; save(); render(); toast("Using "+p.name); } return; }
+  if(b.dataset.profdel){ S.profiles=S.profiles.filter(x=>x.id!==b.dataset.profdel); save(); return render(); }
+  if(b.dataset.proofed){ item(b.dataset.proofed).proofed=todayISO(); save(); return render(); }
+  if(b.dataset.wet){ item(b.dataset.wet).wet=todayISO(); save(); return render(); }
+  if(h==="fix"){ const v=tripVerdict(c), f=v.fix; if(!f) return; if(f.a==="pack"){ c.items[f.id]=Math.max(1,defaultCount(item(f.id))); toast("Packed "+item(f.id).name); }
+    else if(f.a==="swap"){ delete c.items[f.old]; c.items[f.id]=1; toast("Swapped to "+item(f.id).name); } else if(f.a==="class"){ S.active=f.id; toast("Switched loadout"); } else if(f.a==="plan"){ $("#fcDate").value=t.date; const P=tripPlace(c); if(!c.route&&!$("#fcLoc").value.trim()&&P&&P.name) $("#fcLoc").value=P.name; if(c.route||$("#fcLoc").value.trim()){ toast("Getting the forecast…"); try{ await getForecast(); }catch(err){} return render(); } return showView("weather"); }
+    save(); return render(); }
+  if(h==="start"){ if(t.started&&!t.home) return toast("You're out. Tap I'm home when you're back."); let bb=($("#ciBack")&&$("#ciBack").value)||(addDays(t.date,1)+"T12:00");
+    const v=await ask("Back by (date and time). Your contact should raise the alarm a couple of hours after this.",{input:bb.replace("T"," "),ok:"Start trip"}); if(v==null) return; t.backBy=v.replace(" ","T"); t.started=Date.now(); t.home=false; t.lateAlerted=false; save(); try{ window.Notification&&Notification.permission==="default"&&Notification.requestPermission(); }catch(e){} render(); shareText(homeCheckin(),"My camping plan"); return; }
+  if(h==="home"){ if(!t.started) return toast("No trip running."); t.home=true; save(); render(); const bor=S.inv.filter(i=>i.borrowed&&usable(i)); toast(`Welcome back.${bor.length?" Remember to give back: "+bor.map(i=>i.name).join(", "):""}`); setTimeout(()=>openMorningLog(),400); return; }
+  if(h==="share") return shareText(homeCheckin(),"My camping plan");
+  if(h==="night") return openNight();
+  if(h==="log") return openMorningLog();
+  if(h==="spots") return openSpots();
+  if(h==="play") return showView("play");
+  if(h==="backup"){ return showView("data"); }
+  if(h==="dried"){ delete item(b.dataset.id).wet; save(); return render(); }
+  if(h==="returned"){ const it=item(b.dataset.id); delete it.borrowed; it.status="retired"; it.qty=0; S.classes.forEach(x=>{ delete x.items[it.id]; delete x.worn[it.id]; }); save(); render(); return toast(`${it.name} given back (moved to retired)`); }
+  if(h==="resetchk"){ t.checks={}; save(); return render(); }
+  if(h==="saveprof"){ const n=await ask("Name this setup",{input:`${(TRIP_TYPES[t.type]||{}).n||""} · ${c.name}`.replace(/^[^\w]+\s*/,""),ok:"Save"}); if(!n) return; S.profiles=S.profiles||[]; S.profiles.push({id:"p_"+Date.now().toString(36),name:n,classId:c.id,type:t.type}); save(); return render(); }
+});
+$("#homeRoot").addEventListener("change",e=>{ const el=e.target, t=T(), c=cls();
+  if(el.id==="hDate"){ t.date=el.value; } else if(el.id==="hClass"){ S.active=el.value; } else if(el.id==="hType"){ t.type=el.value; }
+  else if(el.dataset.chk){ t.checks[el.dataset.chk]=el.checked; } else if(el.id==="mateOn"){ t.mate.on=el.checked; } else if(el.dataset.mate){ t.mate.carries[el.dataset.mate]=el.checked; }
+  else if(el.dataset.charge){ item(el.dataset.charge).charge=+el.value; } else if(el.id==="gasLeftH"){ c.wx.gasLeft=+el.value; }
+  else if(el.id&&el.id.startsWith("tg")){ const m={tgFrom:"from",tgMode:"mode",tgMin:"travelMin",tgKm:"km",tgLast:"lastBack",tgFirst:"firstHome",tgPark:"park"}[el.id]; t[m]=el.value; }
+  else return; save(); render(); });
+$("#homeRoot").addEventListener("input",e=>{ const el=e.target;
+  if(el.id==="hSearch"){ S._hq=el.value; $("#hRes").innerHTML=searchAll(el.value); }
+  else if(el.id==="mateName"){ T().mate.name=el.value; save(); }
+  else if(el.dataset.charge){ const v=$("#pbv_"+el.dataset.charge); if(v) v.textContent=el.value+"%"; } });
+document.addEventListener("click",e=>{ if(e.target.id==="shopCopy"){ const txt=[...document.querySelectorAll("#homeRoot [data-sec=hShop] .nm b")].map(x=>"☐ "+x.textContent).join("\n"); navigator.clipboard.writeText("Camping shopping list\n"+txt).then(()=>toast("Copied")); } });
+// the mate's share comes off your pack weight everywhere
+(function(){ const _w=weights; weights=function(c){ const r=_w(c); try{ const t=S.trip; if(t&&t.mate&&t.mate.on&&c===cls()){ let mg=0; classLines(c).forEach(l=>{ if(t.mate.carries[l.it.id]) mg+=itemW(l.it,c)*l.q; }); r.pack-=mg; r.mate=mg; } }catch(e){} return r; }; })();
+// check-in message gets the getting-there details
+(function(){ const _ci=checkinText; checkinText=function(c){ let s=_ci(c); const t=S.trip||{}; const x=[t.mode&&t.travelMin?`Getting there: ${t.mode} from ${t.from||"home"} (~${t.travelMin} min)`:null,t.park?`Left: ${t.park}`:null,t.lastBack?`Last train/bus back: ${t.lastBack}`:null,t.mate&&t.mate.on?`With: ${t.mate.name||"a mate"}`:null,(S.spots||[]).find(s=>s.id===t.spotId)?`Spot: ${(S.spots.find(s=>s.id===t.spotId)).name}`:null].filter(Boolean);
+  return x.length?s.replace(/\n(Back by:)/,"\n"+x.join("\n")+"\n$1"):s; }; })();
+
+/* ---------- OS grid reference (WGS84 → OSGB36, Helmert + Transverse Mercator) ---------- */
+function osGrid(lat,lon){
+  const r=Math.PI/180; let a=6378137,b=6356752.3142, e2=1-b*b/(a*a); let φ=lat*r, λ=lon*r, ν=a/Math.sqrt(1-e2*Math.sin(φ)**2);
+  let x=ν*Math.cos(φ)*Math.cos(λ), y=ν*Math.cos(φ)*Math.sin(λ), z=(1-e2)*ν*Math.sin(φ);
+  const tx=-446.448,ty=125.157,tz=-542.060,s=20.4894e-6,rx=-0.1502/3600*r,ry=-0.2470/3600*r,rz=-0.8421/3600*r;
+  const x2=tx+(1+s)*x-rz*y+ry*z, y2=ty+rz*x+(1+s)*y-rx*z, z2=tz-ry*x+rx*y+(1+s)*z;
+  a=6377563.396; b=6356256.909; e2=1-b*b/(a*a); const p=Math.sqrt(x2*x2+y2*y2); φ=Math.atan2(z2,p*(1-e2)); for(let i=0;i<10;i++){ ν=a/Math.sqrt(1-e2*Math.sin(φ)**2); φ=Math.atan2(z2+e2*ν*Math.sin(φ),p); } λ=Math.atan2(y2,x2);
+  const F0=0.9996012717, φ0=49*r, λ0=-2*r, N0=-100000, E0=400000, n=(a-b)/(a+b); ν=a*F0/Math.sqrt(1-e2*Math.sin(φ)**2); const ρ=a*F0*(1-e2)/Math.pow(1-e2*Math.sin(φ)**2,1.5), η2=ν/ρ-1;
+  const M=b*F0*((1+n+5/4*n*n+5/4*n**3)*(φ-φ0)-(3*n+3*n*n+21/8*n**3)*Math.sin(φ-φ0)*Math.cos(φ+φ0)+(15/8*n*n+15/8*n**3)*Math.sin(2*(φ-φ0))*Math.cos(2*(φ+φ0))-35/24*n**3*Math.sin(3*(φ-φ0))*Math.cos(3*(φ+φ0)));
+  const c=Math.cos(φ), t=Math.tan(φ), I=M+N0, II=ν/2*Math.sin(φ)*c, III=ν/24*Math.sin(φ)*c**3*(5-t*t+9*η2), IIIA=ν/720*Math.sin(φ)*c**5*(61-58*t*t+t**4), IV=ν*c, V=ν/6*c**3*(ν/ρ-t*t), VI=ν/120*c**5*(5-18*t*t+t**4+14*η2-58*t*t*η2), d=λ-λ0;
+  const N=I+II*d*d+III*d**4+IIIA*d**6, E=E0+IV*d+V*d**3+VI*d**5;
+  if(E<0||E>=700000||N<0||N>=1300000) return null;
+  const e100k=Math.floor(E/100000), n100k=Math.floor(N/100000); let l1=(19-n100k)-(19-n100k)%5+Math.floor((e100k+10)/5), l2=(19-n100k)*5%25+e100k%5; if(l1>7) l1++; if(l2>7) l2++;
+  const L=String.fromCharCode(l1+65)+String.fromCharCode(l2+65), pad=v=>String(Math.floor(v%100000/10)).padStart(4,"0");
+  return {ref:`${L} ${pad(E)} ${pad(N)}`,E:Math.round(E),N:Math.round(N)}; }
+function getPos(){ return new Promise((res,rej)=>{ if(!navigator.geolocation) return rej(new Error("No GPS on this device")); navigator.geolocation.getCurrentPosition(p=>res(p.coords),e=>rej(new Error(e.message||"Couldn't get your location")),{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); }); }
+
+/* ---------- NIGHT MODE ---------- */
+let NM=null;
+function openNight(){ const c=cls(), t=T(), P=tripPlace(c), first=P?sunAt(P.lat,P.lon,addDays(t.date,1),-6):null;
+  let ov=$("#nightOv"); if(!ov){ ov=document.createElement("div"); ov.id="nightOv"; document.body.appendChild(ov); }
+  NM={first:first&&first.rise,alarm:false,fired:false,timer:null,lock:null};
+  ov.innerHTML=`<div class="nm-top"><button data-n="x" aria-label="Close night mode">✕</button></div>
+   <div class="nm-clock" id="nmClock">--:--</div><div class="nm-sub" id="nmSub"></div>
+   <div class="nm-grid"><button data-n="alarm" id="nmAlarm">⏰ Vibrate before first light</button><button data-n="where">📍 Where am I</button><button data-n="ok">👍 I'm OK</button><button data-n="cold">🥶 Cold?</button><button data-n="batt">🔋 Battery</button><button data-n="bail">🚪 Bail plan</button></div>
+   <div class="nm-out" id="nmOut"><p>Red, dim and quiet: nothing here will light you up. Keep the phone face-down in the bag between checks.</p></div>`;
+  ov.hidden=false; document.body.classList.add("nm-on"); nmTick(); NM.timer=setInterval(nmTick,15000);
+  ov.onclick=async e=>{ const b=e.target.closest("[data-n]"); if(!b) return; const k=b.dataset.n, out=$("#nmOut");
+    if(k==="x"){ closeNight(); }
+    else if(k==="alarm"){ NM.alarm=!NM.alarm; b.classList.toggle("on",NM.alarm); if(NM.alarm){ try{ NM.lock=await navigator.wakeLock?.request("screen"); }catch(e){} out.innerHTML=`<p>Vibrate alarm set for <b>${nmAlarmTime()||"30 min before first light"}</b>. Keep this screen open (it stays dark red). Phones stop web pages in the background, so <b>also set your phone's own alarm for ${nmAlarmTime()||"then"}</b> on vibrate.</p>`; } else { NM.lock&&NM.lock.release&&NM.lock.release(); out.innerHTML="<p>Alarm off.</p>"; } }
+    else if(k==="where"){ out.innerHTML="<p>Getting a GPS fix…</p>"; try{ const p=await getPos(), g=osGrid(p.latitude,p.longitude); out.innerHTML=`<p class="nm-big">${g?g.ref:"Outside GB grid"}</p><p>${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)} (±${Math.round(p.accuracy)} m)</p><p>For 999: ask for Police, then Mountain Rescue, and read this out.</p><button data-n="copypos" data-v="${g?g.ref+" / ":""}${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}">Copy</button>`; }catch(err){ out.innerHTML=`<p>${esc(err.message)}. Your last planned spot: ${P?`${P.lat.toFixed(4)}, ${P.lon.toFixed(4)}${osGrid(P.lat,P.lon)?" ("+osGrid(P.lat,P.lon).ref+")":""}`:"none"}.</p>`; } }
+    else if(k==="copypos"){ navigator.clipboard.writeText(b.dataset.v).then(()=>toast("Copied")); }
+    else if(k==="ok"){ shareText(`All good, camped up and warm. Back by ${t.backBy?new Date(t.backBy).toLocaleString("en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"as planned"}. 👍`,"I'm OK"); }
+    else if(k==="cold"){ out.innerHTML=COLD_HTML; }
+    else if(k==="batt"){ const low=+c.wx.low, pb=classLines(c).find(l=>/power ?bank/i.test(l.it.name)); out.innerHTML=`<ul><li>${low<5?`<b>It's ${low}°C tonight:</b> lithium batteries lose a lot of charge in the cold. Keep the phone and power bank <b>inside the sleeping bag</b>.`:"Keep the phone in an inside pocket or the bag."}</li><li>Aeroplane mode plus low-power mode until morning. Download maps before you go.</li><li>${pb?`Power bank: ${esc(pb.it.name)}${pb.it.charge!=null?` at ${pb.it.charge}%`:""}. Top the phone up before sleeping, not at dawn when it's coldest.`:"No power bank packed: keep the phone off overnight if you can."}</li><li>Dim or red torch mode, and turn it off between jobs.</li></ul>`; }
+    else if(k==="bail"){ out.innerHTML=`<ul><li>Last train/bus back: <b>${esc(t.lastBack||"not set")}</b>. First home: <b>${esc(t.firstHome||"not set")}</b>.</li><li>${t.park?`You left: ${esc(t.park)}.`:"Know the way back to the nearest road in the dark."}</li><li>Bailing is fine. Pack by feel with a red light, check the ground twice, walk out steadily, and message your contact when you're moving.</li></ul>`; }
+  }; }
+function nmAlarmTime(){ if(!NM||!NM.first) return null; const [h,m]=NM.first.split(":").map(Number); let x=(h*60+m-30+1440)%1440; return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0"); }
+function nmTick(){ if(!NM) return; const d=new Date(), hm=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}), el=$("#nmClock"); if(!el) return; el.textContent=hm;
+  if(NM.first){ const [h,m]=NM.first.split(":").map(Number); let mins=(h*60+m)-(d.getHours()*60+d.getMinutes()); if(mins<0) mins+=1440; $("#nmSub").textContent=`First light ${NM.first} · in ${Math.floor(mins/60)}h ${mins%60}m`;
+    if(NM.alarm&&!NM.fired&&nmAlarmTime()===hm){ NM.fired=true; try{ navigator.vibrate&&navigator.vibrate([400,200,400,200,400,800,400,200,400]); }catch(e){} $("#nmOut").innerHTML="<p class='nm-big'>⏰ 30 minutes to first light. Pack up.</p>"; } }
+  else $("#nmSub").textContent="Pick a spot or Plan location to see first light."; }
+function closeNight(){ const ov=$("#nightOv"); if(ov) ov.hidden=true; document.body.classList.remove("nm-on"); if(NM){ clearInterval(NM.timer); NM.lock&&NM.lock.release&&NM.lock.release(); } NM=null; }
+
+/* ---------- MORNING-AFTER LOG ---------- */
+function openMorningLog(){ const c=cls(), t=T(), lines=classLines(c), key=lines.filter(l=>["shelter","bag","pad"].includes(l.it.kind)||(l.it.kind==="layer"&&+l.it.warmth>=1.5)).slice(0,10);
+  const unpacked=kitCheck(c).ess.filter(e=>e.status==="owned"&&e.it).map(e=>e.it).filter((x,i,a)=>a.indexOf(x)===i);
+  let d=$("#mornDlg"); if(!d){ d=document.createElement("dialog"); d.id="mornDlg"; d.className="dlg"; document.body.appendChild(d); }
+  const st={felt:null,dist:"none",low:+c.wx.low,ratings:{},wet:{},wish:{}};
+  const btns=(name,opts)=>`<div class="mlrow">${opts.map(([v,l])=>`<button type="button" class="tog" data-ml="${name}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  d.innerHTML=`<form method="dialog" class="mlog"><h2>📝 How did last night go?</h2><p class="small muted">${esc(c.name)} · ${dayLabel(t.date)}</p>
+   <h3>How warm were you?</h3>${btns("felt",[[-2,"🥶 Freezing"],[-1,"Cold"],[0,"🙂 OK"],[1,"Warm"],[2,"🥵 Too hot"]])}
+   <h3>Anyone bother you?</h3>${btns("dist",[["none","No one"],["heard","Heard people"],["seen","Seen / spoke"],["moved","Moved on"]])}
+   <h3>Actual low</h3><div class="row"><button type="button" class="tog" data-ml="low" data-v="-1">−</button><b id="mlLow" style="min-width:60px;text-align:center">${st.low}°C</b><button type="button" class="tog" data-ml="low" data-v="1">+</button><span class="small muted">forecast said ${c.wx.low}°C</span></div>
+   <h3>Kit verdicts</h3>${key.map(l=>`<div class="mlkit"><span>${esc(l.it.name)}</span><button type="button" class="tog" data-ml="rate" data-id="${l.it.id}" data-v="1">👍</button><button type="button" class="tog" data-ml="rate" data-id="${l.it.id}" data-v="-1">👎</button>${["shelter","bag"].includes(l.it.kind)?`<button type="button" class="tog" data-ml="wet" data-id="${l.it.id}">💧 packed wet</button>`:""}</div>`).join("")}
+   <h3>Wish you'd brought…</h3>${unpacked.length?`<div class="mlrow">${unpacked.map(i=>`<button type="button" class="tog" data-ml="wish" data-id="${i.id}">${esc(i.name)}</button>`).join("")}</div>`:""}<input id="mlWish" placeholder="anything else (comma separated)">
+   <h3>Where</h3><select id="mlSpot"><option value="">— not a saved spot —</option>${(S.spots||[]).map(s=>`<option value="${s.id}" ${t.spotId===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select><input id="mlLoc" placeholder="or type a place" value="${esc(((S.spots||[]).find(s=>s.id===t.spotId)||{}).name||"")}">
+   <textarea id="mlNotes" rows="2" placeholder="Anything else: condensation, where the wind came from, what you'd change…"></textarea>
+   <div class="row" style="margin-top:10px"><button value="cancel" class="tog">Cancel</button><button value="save" class="pri" id="mlSave">Save night</button></div></form>`;
+  d.onclick=e=>{ const b=e.target.closest("[data-ml]"); if(!b) return; const k=b.dataset.ml, v=b.dataset.v;
+    if(k==="felt"||k==="dist"){ st[k]=k==="felt"?+v:v; d.querySelectorAll(`[data-ml=${k}]`).forEach(x=>x.classList.toggle("on",x===b)); }
+    else if(k==="low"){ st.low+=+v; $("#mlLow").textContent=st.low+"°C"; }
+    else if(k==="rate"){ const id=b.dataset.id; st.ratings[id]=st.ratings[id]===+v?0:+v; d.querySelectorAll(`[data-ml=rate][data-id="${id}"]`).forEach(x=>x.classList.toggle("on",+x.dataset.v===st.ratings[id])); }
+    else if(k==="wet"){ st.wet[b.dataset.id]=!st.wet[b.dataset.id]; b.classList.toggle("on",st.wet[b.dataset.id]); }
+    else if(k==="wish"){ st.wish[b.dataset.id]=!st.wish[b.dataset.id]; b.classList.toggle("on",st.wish[b.dataset.id]); } };
+  d.onclose=()=>{ if(d.returnValue!=="save") return; if(st.felt==null) st.felt=0;
+    const c2=clone(c); c2.wx=Object.assign({},WX_DEFAULT,c2.wx,{low:st.low}); const th=thermal(c2,{noCalib:true}), sp=(S.spots||[]).find(s=>s.id===$("#mlSpot").value), P=tripPlace(c);
+    const wishNames=Object.keys(st.wish).filter(k=>st.wish[k]).map(id=>item(id).name), wishText=$("#mlWish").value.trim();
+    const ratings=Object.fromEntries(Object.entries(st.ratings).filter(([,v])=>v));
+    const notes=[$("#mlNotes").value.trim(),st.dist!=="none"?{heard:"Heard people nearby.",seen:"Was seen / spoken to.",moved:"Got moved on."}[st.dist]:"",wishNames.length?"Wished I'd brought: "+wishNames.join(", ")+".":""].filter(Boolean).join(" ");
+    S.trips.push({id:"t_"+Date.now().toString(36),date:t.date,loc:sp?sp.name:$("#mlLoc").value.trim(),classId:c.id,className:c.name,low:st.low,felt:st.felt,rating:th.rating,margin:th.margin,notes,weight:weights(c).pack,
+      disturbed:st.dist,ratings,wish:Object.keys(st.wish).filter(k=>st.wish[k]),wishText,spotId:sp?sp.id:undefined,lat:sp?sp.lat:P&&P.lat,lon:sp?sp.lon:P&&P.lon,km:+t.km||undefined,type:t.type});
+    Object.keys(st.wet).forEach(id=>{ if(st.wet[id]) item(id).wet=todayISO(); });
+    Object.keys(st.wish).forEach(id=>{ if(st.wish[id]&&!c.items[id]) c.items[id]=Math.max(1,defaultCount(item(id))); });
+    if(sp){ sp.visits=sp.visits||[]; sp.visits.push({date:t.date,felt:st.felt,dist:st.dist}); if(st.dist==="moved"||st.dist==="seen") sp.burned=todayISO(); }
+    t.home=true; t.checks={}; save(); render(); toast(`Night saved.${wishNames.length?" Added to the loadout: "+wishNames.join(", "):""}`); };
+  d.showModal(); setTimeout(()=>document.activeElement&&document.activeElement.blur&&document.activeElement.blur(),0); }
+
+/* ---------- TRIPS: stats, best/worst kit, trend ---------- */
+(function(){ const _rt=renderTrips; renderTrips=function(){ _rt(); let el=$("#statsCard"); if(!el){ el=document.createElement("div"); el.id="statsCard"; el.className="card"; $("#v-trips").insertBefore(el,$("#v-trips").firstChild); } el.innerHTML=statsHTML(); }; })();
+function statsHTML(){ const tr=(S.trips||[]).filter(t=>!t.practice), yr=String(new Date().getFullYear()); if(!tr.length) return `<h2>📊 Your nights out</h2><p class="small muted">Log nights (Trip → Morning log) and you'll see stats, your best and worst kit, and a map of every night here.</p>`;
+  const cold=tr.reduce((a,t)=>t.low<a.low?t:a,tr[0]), km=tr.reduce((s,t)=>s+(+t.km||0),0), byC={}; tr.forEach(t=>byC[t.className]=(byC[t.className]||0)+1); const fav=Object.entries(byC).sort((a,b)=>b[1]-a[1])[0];
+  const score={}; tr.forEach(t=>Object.entries(t.ratings||{}).forEach(([id,v])=>{ score[id]=score[id]||{u:0,d:0}; v>0?score[id].u++:score[id].d++; }));
+  const ranked=Object.entries(score).map(([id,s])=>({it:item(id),s,n:s.u-s.d})).filter(x=>x.it), best=ranked.filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,3), worst=ranked.filter(x=>x.n<0).sort((a,b)=>a.n-b.n).slice(0,3);
+  const ws=tr.filter(t=>t.weight).map(t=>t.weight/1000), sp=ws.length>1?(()=>{ const mn=Math.min(...ws),mx=Math.max(...ws),W=220,H=40; return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:260px;height:44px"><polyline fill="none" stroke="#7ab8ff" stroke-width="2" points="${ws.map((w,i)=>`${(i/(ws.length-1)*(W-8)+4).toFixed(1)},${(H-4-(mx>mn?(w-mn)/(mx-mn):0.5)*(H-8)).toFixed(1)}`).join(" ")}"/></svg><span class="small muted">${ws[0].toFixed(1)} kg → ${ws[ws.length-1].toFixed(1)} kg</span>`; })():"";
+  const burned=(S.spots||[]).filter(s=>s.burned);
+  return `<h2>📊 Your nights out</h2><div class="stats"><div><b>${tr.filter(t=>t.date.startsWith(yr)).length}</b><span>nights in ${yr}</span></div><div><b>${tr.length}</b><span>nights total</span></div><div><b>${cold.low}°C</b><span>coldest (${esc(cold.loc||dayLabel(cold.date))})</span></div><div><b>${km?km.toFixed(0)+" km":"–"}</b><span>walked in</span></div></div>
+   ${fav?`<p class="small">Most used: <b>${esc(fav[0])}</b> (${fav[1]}×)</p>`:""}${sp?`<p class="small" style="margin:4px 0">Pack weight over time</p>${sp}`:""}
+   ${best.length?`<p class="small">👍 <b>Best kit:</b> ${best.map(x=>esc(x.it.name)).join(", ")}</p>`:""}${worst.length?`<p class="small">👎 <b>Letting you down:</b> ${worst.map(x=>esc(x.it.name)).join(", ")}</p>`:""}
+   ${burned.length?`<p class="small">🔥 Spots you've been seen at (rest them): ${burned.map(s=>esc(s.name)).join(", ")}</p>`:""}
+   <div class="row"><button class="tog" onclick="openSpots(null,true)">🗺️ Map of your nights</button></div>`; }
+
+/* ---------- SPOTS MAP ---------- */
+const SPOT_TAGS=[["hidden","🫥 Hidden"],["flat","📐 Flat"],["water","💧 Water near"],["signal","📶 Signal"],["walkers","🐕 Dog walkers"],["livestock","🐄 Livestock"],["permission","✅ Permission/legal"],["wind","🌬️ Sheltered"]];
+let SPM=null;
+function openSpots(focusId,nightsLayer){ S.spots=S.spots||[]; let ov=$("#spotsOv"); if(!ov){ ov=document.createElement("div"); ov.id="spotsOv"; document.body.appendChild(ov); }
+  ov.innerHTML=`<div class="sp-top"><b>🗺️ My spots</b><label class="small"><input type="checkbox" id="spNights" ${nightsLayer!==false?"checked":""} style="width:auto"> nights</label><button data-s="x" aria-label="Close">✕</button></div>
+   <div id="spMap" class="sp-map"></div><div class="sp-bar"><button class="pri" data-s="gps">📍 Add spot here (GPS)</button><span class="small muted">or tap the map</span></div><div id="spPanel" class="sp-panel"></div>`;
+  ov.hidden=false; document.body.classList.add("sp-on");
+  const c=cls(), P=tripPlace(c)||{lat:53.067,lon:-2.522};
+  SPM=new GMap($("#spMap"),{lat:P.lat,lon:P.lon,z:13,layer:"topo",onTap:ll=>spTap(ll)});
+  spMarks(); const all=[...S.spots.map(s=>[s.lat,s.lon]),...(nightsLayer!==false?(S.trips||[]).filter(t=>t.lat).map(t=>[t.lat,t.lon]):[])];
+  if(focusId){ const s=S.spots.find(x=>x.id===focusId); if(s){ SPM.setView(s.lat,s.lon,15); spShow(s.id); } } else if(all.length>1) SPM.fit(all,40); else if(all.length) SPM.setView(all[0][0],all[0][1],14);
+  if(!focusId) spList();
+  ov.onclick=async e=>{ const b=e.target.closest("[data-s]"); if(!b) return; const k=b.dataset.s;
+    if(k==="x"){ ov.hidden=true; document.body.classList.remove("sp-on"); SPM&&SPM.destroy(); SPM=null; render(); }
+    else if(k==="gps"){ toast("Getting a GPS fix…"); try{ const p=await getPos(); spNew(p.latitude,p.longitude); }catch(err){ toast(err.message); } }
+    else if(k==="open") spShow(b.dataset.id);
+    else if(k==="list") spList();
+    else if(k==="use"){ T().spotId=b.dataset.id; const s=S.spots.find(x=>x.id===b.dataset.id); S.loc={query:s.name,name:s.name,lat:s.lat,lon:s.lon}; save(); toast(`“${s.name}” is your next spot. Check the forecast on Plan.`); spShow(s.id); }
+    else if(k==="del"){ if(!await ask("Delete this spot?",{ok:"Delete",danger:true})) return; S.spots=S.spots.filter(x=>x.id!==b.dataset.id); if(T().spotId===b.dataset.id) delete T().spotId; save(); spMarks(); spList(); }
+    else if(k==="water") spWater(S.spots.find(x=>x.id===b.dataset.id));
+    else if(k==="offline") spOffline(S.spots.find(x=>x.id===b.dataset.id));
+    else if(k==="tag"){ const s=S.spots.find(x=>x.id===b.dataset.id); s.tags=s.tags||{}; s.tags[b.dataset.t]=!s.tags[b.dataset.t]; save(); spShow(s.id); }
+    else if(k==="star"){ const s=S.spots.find(x=>x.id===b.dataset.id); s.rating=+b.dataset.v; save(); spShow(s.id); spMarks(); }
+    else if(k==="unburn"){ const s=S.spots.find(x=>x.id===b.dataset.id); delete s.burned; save(); spShow(s.id); spMarks(); }
+  };
+  ov.onchange=e=>{ if(e.target.id==="spNights"){ spMarks(); } else if(e.target.dataset.sf){ const s=S.spots.find(x=>x.id===e.target.dataset.id); s[e.target.dataset.sf]=e.target.value; save(); spMarks(); } };
+}
+function spMarks(){ if(!SPM) return; const nights=$("#spNights")&&$("#spNights").checked;
+  SPM.marks=[...(S.spots||[]).map(s=>({lat:s.lat,lon:s.lon,icon:s.burned?"🔥":T().spotId===s.id?"⭐":"📍",color:s.burned?"#6d2b2b":T().spotId===s.id?"#5c4b12":"#1b3a2a",label:s.name,id:s.id})),
+    ...(nights?(S.trips||[]).filter(t=>t.lat&&!t.spotId).map(t=>({lat:t.lat,lon:t.lon,icon:"🌙",color:"#22304a",r:9,fs:11})):[])]; SPM.render(); }
+function spTap(ll){ const [lat,lon]=ll; const near=(S.spots||[]).map(s=>{ const [x,y]=SPM.toXY(s.lat,s.lon), [x2,y2]=SPM.toXY(lat,lon); return {s,d:Math.hypot(x-x2,y-y2)}; }).sort((a,b)=>a.d-b.d)[0];
+  if(near&&near.d<26) return spShow(near.s.id); spNew(lat,lon); }
+async function spNew(lat,lon){ const n=await ask("Name this spot",{input:"",ok:"Save spot"}); if(!n) return; const s={id:"s_"+Date.now().toString(36),name:n,lat,lon,tags:{},notes:"",created:todayISO(),visits:[]}; S.spots.push(s); save(); spMarks(); spShow(s.id); }
+function spShow(id){ const s=S.spots.find(x=>x.id===id), el=$("#spPanel"); if(!s||!el) return; const g=osGrid(s.lat,s.lon), vis=s.visits||[];
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><b>${esc(s.name)}</b><button class="tog" data-s="list">All spots</button></div>
+   <p class="small muted">${g?g.ref+" · ":""}${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}${vis.length?` · ${vis.length} night${vis.length>1?"s":""} here`:""}</p>
+   ${s.burned?`<div class="halert bad"><div>🔥 You were seen here on ${dayLabel(s.burned)}. Give it a few months.</div><div class="row"><button data-s="unburn" data-id="${s.id}">It's fine again</button></div></div>`:""}
+   <div class="mlrow">${[1,2,3,4,5].map(v=>`<button class="tog ${(s.rating||0)>=v?"on":""}" data-s="star" data-id="${s.id}" data-v="${v}">★</button>`).join("")}</div>
+   <div class="mlrow">${SPOT_TAGS.map(([k,l])=>`<button class="tog ${s.tags&&s.tags[k]?"on":""}" data-s="tag" data-id="${s.id}" data-t="${k}">${l}</button>`).join("")}</div>
+   <label class="small">When people come by<input data-sf="walkers" data-id="${s.id}" value="${esc(s.walkers||"")}" placeholder="e.g. dog walkers 7–8am, anglers at dawn"></label>
+   <label class="small">Notes<textarea data-sf="notes" data-id="${s.id}" rows="2" placeholder="Where exactly, which way to face, what to avoid…">${esc(s.notes||"")}</textarea></label>
+   <div class="row" style="margin-top:6px"><button class="pri" data-s="use" data-id="${s.id}">${T().spotId===s.id?"⭐ Next spot":"Use for next trip"}</button><button class="tog" data-s="water" data-id="${s.id}">💧 Water &amp; toilets nearby</button><button class="tog" data-s="offline" data-id="${s.id}">⬇️ Save map offline</button>
+   <a class="btn tog" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=walking">🧭 Directions</a><button class="tog" data-s="del" data-id="${s.id}">Delete</button></div><div id="spWaterOut" class="small"></div>`; }
+function spList(){ const el=$("#spPanel"); if(!el) return; const P=tripPlace(cls()), list=(S.spots||[]).map(s=>({s,d:P?hav([P.lat,P.lon],[s.lat,s.lon]):0})).sort((a,b)=>a.d-b.d);
+  el.innerHTML=list.length?list.map(({s,d})=>`<button class="sres" data-s="open" data-id="${s.id}">${s.burned?"🔥":"📍"} <b>${esc(s.name)}</b> ${"★".repeat(s.rating||0)} <small>${P?d.toFixed(1)+" km":""}${s.walkers?" · "+esc(s.walkers):""}</small></button>`).join(""):`<p class="small muted">No spots yet. Tap the map where you've camped or scouted, or use GPS when you're there. They stay on this phone only.</p>`; }
+async function spWater(s){ const out=$("#spWaterOut"); out.textContent="Searching OpenStreetMap within 1.5 km…";
+  const d=0.0135, bb=[s.lat-d,s.lon-d*1.6,s.lat+d,s.lon+d*1.6].map(v=>v.toFixed(4)).join(",");
+  const q=`[out:json][timeout:25][bbox:${bb}];(node["amenity"="drinking_water"];node["amenity"="water_point"];node["man_made"="water_tap"];node["amenity"="toilets"];node["amenity"~"^(pub|cafe)$"];);out qt 80;`;
+  try{ const r=await pdOverpass(q,()=>{}); const L=(r.elements||[]).map(e=>({e,d:hav([s.lat,s.lon],[e.lat,e.lon])})).sort((a,b)=>a.d-b.d).slice(0,15);
+    const lab=t=>t.amenity==="pub"?"🍺 Pub":t.amenity==="cafe"?"☕ Café":t.amenity==="toilets"?"🚻 Toilets":"🚰 Tap";
+    out.innerHTML=L.length?`<ul class="pd-notes">${L.map(({e,d})=>`<li>${lab(e.tags||{})}${e.tags&&e.tags.name?" · "+esc(e.tags.name):""} <span class="muted">${Math.round(d*1000)} m</span></li>`).join("")}</ul>`:"Nothing mapped within 1.5 km. Carry all your water."; }
+  catch(err){ out.textContent="Couldn't reach the map servers ("+err.message+")."; } }
+
+/* ---------- backup: share the file (to Drive, email, WhatsApp-to-self) ---------- */
+document.addEventListener("click",async e=>{ if(e.target.id!=="shareBk") return; const json=JSON.stringify(Object.assign({type:"backup",exported:new Date().toISOString()},S),null,2), name=`camp-planner-backup-${todayISO()}.json`;
+  try{ const f=new File([json],name,{type:"application/json"}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"Camp Kit Planner backup"}); S.lastBackup=Date.now(); save(); toast("Shared. Save it to Google Drive or email it to yourself"); return; } }catch(err){ if(err&&err.name==="AbortError") return; }
+  download(name,json,"application/json"); S.lastBackup=Date.now(); save(); toast("Downloaded. Upload it to Drive to keep it safe"); });
+
+/* ---------- late check-in watch (while the app is open) ---------- */
+setInterval(()=>{ const t=S.trip; if(!t||!t.started||t.home||!t.backBy||t.lateAlerted) return; if(Date.now()>new Date(t.backBy).getTime()){ t.lateAlerted=true; save();
+  try{ navigator.vibrate&&navigator.vibrate([300,150,300]); }catch(e){} try{ if(window.Notification&&Notification.permission==="granted") new Notification("Past your back-by time",{body:"Tap I'm home, or message your contact."}); }catch(e){}
+  if(currentView==="home") render(); } },60000);
+
+/* save the map around a spot for no-signal use (tiles go into the offline tile cache) */
+async function spOffline(s){ const out=$("#spWaterOut"); const L=GM_LAYERS[(SPM&&SPM.layer)||"topo"], urls=[];
+  for(let z=12;z<=Math.min(16,L.max);z++){ const n=2**z, d=1.6/111, x=lo=>Math.floor((lo+180)/360*n), y=la=>Math.floor((1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n);
+    for(let tx=x(s.lon-d*1.6);tx<=x(s.lon+d*1.6);tx++) for(let ty=y(s.lat+d);ty<=y(s.lat-d);ty++) urls.push(L.url.replace("{z}",z).replace("{x}",tx).replace("{y}",ty).replace("{s}","a")); }
+  let ok=0; out.textContent=`Saving ${urls.length} map tiles…`;
+  for(let i=0;i<urls.length;i+=6){ await Promise.all(urls.slice(i,i+6).map(u=>fetch(u,{mode:"cors",credentials:"omit"}).then(r=>{ if(r.ok) ok++; }).catch(()=>{}))); out.textContent=`Saving map tiles… ${Math.min(i+6,urls.length)}/${urls.length}`; }
+  out.textContent=ok?`✅ Saved ${ok} tiles (about 1.5 km around the spot). They'll show here with no signal.`:"Couldn't download the map (no signal?)."; }
+
 
 /* ============================================================
    PITCH DARK — content (storylets). Voice: dry, observational.
