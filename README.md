@@ -145,6 +145,17 @@ Weights and ratings were checked against retailer and manufacturer listings (Nov
 
 ## Credits
 
+## Nantwich-to-Anywhere mind map
+
+Tap the **🧭 Nantwich-to-Anywhere** card on the Trip tab. It's Sam's NotebookLM mind map: direct and one-change rail from Nantwich, canal and footpath corridors, the local bus and £3 Go-Too zone, the campsite directory, and the gear arsenal with the 7 modular setups and stealth pitch rules. Tap a branch to open it, or use Open all and search. The Trip-tab search also finds entries in the map.
+
+**Keeping it up to date with Gemini:**
+1. Tap **📋 Copy for Gemini** (or **📤 Share** to send it straight to the Gemini app). This copies a prompt plus the whole map as an indented list.
+2. Paste it into your Gemini camping notebook. The prompt asks it to correct and expand the map from your previous chats and plans, and to reply with just the updated list in a code block plus a short list of what changed.
+3. Copy Gemini's whole reply, tap **✏️ Update**, paste, check the "Reads as … entries" line and Save. The app takes the list out of the code block and ignores the rest. Undo is on the toast, and **Restore original** puts the starting map back.
+
+You can also edit the list by hand in Update (two spaces = one level deeper). The map is kept on the phone and goes into backups.
+
 App icon and the empty-state map picture were made with Higgsfield (Nano Banana 2). The season, weather and trip-type banners, icon sets and the other empty-state pictures were made by Sam with Gemini (Nano Banana). All live in `assets/` and the root icon files; `og.jpg` is the link preview.
 
 Game art: Kenney (www.kenney.nl), CC0: Tiny Town, Roguelike/RPG pack, RPG Urban Pack. The sprites used are packed into `assets/pd_sprites.png` and embedded in `index.html`. Map data © OpenStreetMap contributors. Weather and elevation from Open-Meteo.

@@ -256,6 +256,22 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .tban{height:92px;margin:0 0 8px;border-radius:10px;background:#0e1611 center 65%/cover no-repeat;position:relative;display:flex;align-items:flex-end;overflow:hidden}
 .tban::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#0b120ecc)}.tban span{position:relative;padding:6px 10px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000c}
 .cic{width:26px;height:26px;vertical-align:-7px;margin-right:7px}
+#mmOv{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column}#mmOv[hidden]{display:none}
+.mm-bar{display:flex;gap:6px;padding:8px 12px 4px}.mm-bar input{flex:1;min-width:0}.mm-bar .tog{white-space:nowrap;font-size:13px}
+.mm-acts{display:flex;gap:6px;padding:4px 12px 8px;flex-wrap:wrap}.mm-acts button{flex:1 1 auto}
+.mm-body{flex:1;overflow:auto;padding:4px 10px 40px}
+.mm-root{display:inline-block;margin:4px 0 8px 2px;padding:8px 12px;border-radius:12px;background:#3a3f5a;color:#fff;font-weight:700;font-size:14px}
+.mm-tree,.mm-tree ul{list-style:none;margin:0;padding:0}.mm-tree ul{margin-left:14px;padding-left:12px;border-left:2px solid var(--mmc,#4c6b5a)}
+.mm-n{margin:5px 0;position:relative}.mm-tree ul>.mm-n::before{content:"";position:absolute;left:-12px;top:17px;width:10px;border-top:2px solid var(--mmc,#4c6b5a)}
+.mm-p{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;border-radius:10px;background:#24352b;border:1px solid #35503f;font-size:14px;line-height:1.3}
+.mm-p{flex-wrap:wrap;row-gap:1px}.mm-p b{font-weight:600}.mm-p .mmd{flex-basis:100%;color:var(--muted);font-weight:400;font-size:12.5px}
+.mm-p[data-mm]{cursor:pointer}.mm-c{flex:none;min-width:22px;height:22px;border-radius:11px;background:#0003;display:inline-grid;place-items:center;font-size:12px;color:var(--muted)}
+.mm-n.d0>.mm-p{background:#2f3a4e;border-color:#4a5a78;font-size:15px}.mm-n.d1>.mm-p{background:#2a3d33}
+.mm-n.hit>.mm-p{outline:2px solid var(--accent)}
+.mm-n[data-b="0"]{--mmc:#5b8fd0}.mm-n[data-b="1"]{--mmc:#8a7fd0}.mm-n[data-b="2"]{--mmc:#4fb0a0}.mm-n[data-b="3"]{--mmc:#d0a24f}.mm-n[data-b="4"]{--mmc:#7fb85a}.mm-n[data-b="5"]{--mmc:#c97a5a}
+.mm-n.d0>.mm-p{border-left:4px solid var(--mmc)}
+.mmcard{display:flex;align-items:center;gap:10px;cursor:pointer}.mmcard>div{flex:1;min-width:0}.mm-go{flex:none;text-align:center;font-weight:800;font-size:20px;line-height:1;color:var(--accent)}.mm-go small{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+#mmDlg{max-width:640px;width:calc(100% - 24px)}
 .empty{text-align:center}.empty img{display:block;margin:4px auto 6px;width:min(55%,200px);height:auto;opacity:.92}#spPanel .empty img{width:120px}
 h1 .logo{width:26px;height:26px;border-radius:7px;vertical-align:-5px;margin-right:7px}
 .verdict{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #fff2}.verdict ul{margin:6px 0 0;padding-left:18px;font-size:14px}
@@ -2731,6 +2747,7 @@ function searchAll(q){ q=q.trim().toLowerCase(); if(q.length<2) return ""; const
   S.classes.forEach(c=>{ if(hit(c.name)) R.push(`<button class="sres" data-sr="class" data-id="${c.id}">🧩 ${esc(c.name)}</button>`); });
   (S.trips||[]).forEach(t=>{ if(hit(t.loc)||hit(t.notes)||hit(t.className)) R.push(`<button class="sres" data-sr="trip">📓 ${dayLabel(t.date)} · ${esc(t.loc||t.className)}</button>`); });
   (S.spots||[]).forEach(s=>{ if(hit(s.name)||hit(s.notes)) R.push(`<button class="sres" data-sr="spot" data-id="${s.id}">📍 ${esc(s.name)}</button>`); });
+  if(typeof mmTree==="function"){ const walk=(n,top)=>n.kids.forEach(k=>{ if(hit(k.label)) R.push(`<button class="sres" data-mm-q="${esc(q)}">🧭 ${esc(k.label)} <small>${esc(top||"")}</small></button>`); walk(k,top||k.label.replace(/ \(.*\)$/,"")); }); walk(mmTree(),""); }
   return R.length?R.slice(0,30).join(""):`<p class="small muted">Nothing found.</p>`; }
 
 /* ---------- time-of-day banner (art made with Higgsfield) ---------- */
@@ -2780,6 +2797,7 @@ function renderHome(){
     <button data-h="log">📝<span>Morning log</span></button>
     <button data-h="spots">🗺️<span>My spots</span></button>
   </div>
+  ${typeof mmCardHTML==="function"?mmCardHTML():""}
   <div class="card"><input id="hSearch" placeholder="🔎 Search kit, loadouts, trips, spots…" value="${esc(S._hq||"")}"><div id="hRes">${searchAll(S._hq||"")}</div></div>
   ${sec("hGet","🚆 Getting there",T().travelMin?`${esc(t.mode||"")} · ${t.travelMin} min`:"leave-by time, last train back",gettingHTML(c),false)}
   ${sec("hLeave","✅ Before you leave",`${done}/${pl.length} done`,`<div class="tban" style="background-image:url(assets/trip/${TRIP_TYPES[t.type]?t.type:"stealth"}.webp)"><span>${(TRIP_TYPES[t.type]||TRIP_TYPES.stealth).n}</span></div>${pl.map(([k,txt])=>`<label class="chk ${t.checks[k]?"on":""}"><input type="checkbox" data-chk="${k}" ${t.checks[k]?"checked":""}><span>${txt}</span></label>`).join("")}<button class="tog" data-h="resetchk" style="margin-top:6px">Clear ticks for a new trip</button>`,false)}
@@ -2998,6 +3016,177 @@ async function spOffline(s){ const out=$("#spWaterOut"); const L=GM_LAYERS[(SPM&
   let ok=0; out.textContent=`Saving ${urls.length} map tiles…`;
   for(let i=0;i<urls.length;i+=6){ await Promise.all(urls.slice(i,i+6).map(u=>fetch(u,{mode:"cors",credentials:"omit"}).then(r=>{ if(r.ok) ok++; }).catch(()=>{}))); out.textContent=`Saving map tiles… ${Math.min(i+6,urls.length)}/${urls.length}`; }
   out.textContent=ok?`✅ Saved ${ok} tiles (about 1.5 km around the spot). They'll show here with no signal.`:"Couldn't download the map (no signal?)."; }
+
+/* ================= Nantwich-to-Anywhere mind map =================
+   Stored as an indented outline in S.mindmap (falls back to MM_DEFAULT).
+   Copy for Gemini builds a prompt + outline; Update takes Gemini's reply back. */
+const MM_DEFAULT=`- Nantwich-to-Anywhere Hub (Nightingale Place, CW5 5XT)
+  - Direct Rail Hub from Nantwich
+    - Northbound Corridor
+      - Crewe Station: 8-15 mins
+      - Manchester Piccadilly: 42-47 mins
+      - Wilmslow Station
+      - Stockport Station
+    - Southbound Welsh Marches Line
+      - Wrenbury: 6 mins
+      - Whitchurch: 13 mins
+      - Prees: 19 mins
+      - Wem: 24 mins
+      - Yorton: Request stop, 29 mins
+      - Shrewsbury: 35-42 mins
+      - Church Stretton
+      - Ludlow Station
+  - 1-Change Rail via Crewe & Shrewsbury
+    - Via Crewe Interchange
+      - Chester: 35-45 mins
+      - Frodsham: Sandstone Trail access
+      - Acton Bridge: River Weaver & Trent & Mersey Canal
+      - Alderley Edge: Sandstone escarpment & mines
+      - Macclesfield Station
+      - Liverpool Lime Street: 60-75 mins
+    - Via Shrewsbury Interchange
+      - Chirk: Request stop
+      - Ruabon Station
+      - Gobowen Station (Wild Contentment access)
+      - Fairbourne
+      - Telford Central
+  - Traffic-Free Canal & Footpath Corridors
+    - Bridge 92 Access Point: Avoids Coole Lane blind bends
+    - Shropshire Union Canal South: Hack Green & Coole Pilate (3.5-5 miles)
+    - Shropshire Union Canal North: Hurleston Junction & Middlewich Branch
+    - Llangollen Canal: Swanley Locks section
+    - 14.4 km Swanley-Baddiley Loop: Ravensmoor Farmers Arms & Edleston public rights of way
+  - Local Bus & £3 Go-Too Zone
+    - Go-Too On-Demand Bus: £3 each way local transit
+    - Stagecoach 84 & 84X Bus Services
+    - Hunsterson Drop-Off
+    - Marbury & Wrenbury Loops
+    - Hatherton Drop-Off
+    - Peckforton & Bickerton Hills: Sandstone Trail access
+  - Campsite Directory (44+ Sites Near CW5)
+    - Local Tier (Under 10 Miles)
+      - The Stables, Nantwich: £15/night, 4 miles south
+      - Whitegate Farm, Tarporley: £20-£25/night, 8 miles NW
+      - Marbury Camp and Lodge: £17-£20/night, 8 miles SW
+      - Aqueduct Marina, Church Minshull: £22-£26/night, 5 miles N
+    - Mid-Distance Tier (10 to 20 Miles)
+      - Park Hill Farm, Market Drayton: £10-£12/night, 12 miles south
+      - Manor Farm, Tattenhall: £15-£18/night, 14 miles NW
+      - Abbey Green Farm, Whitchurch: £15-£17/night, 14 miles SW
+      - Lower Lacon Park, Wem: £17-£22/night, 18 miles south
+    - Extended Tier (20+ Miles)
+      - Fairhaven Camping, Oswestry: £20-£23/night, 23 miles SW
+      - Plas Issa Farm, Wrexham: £18-£20/night, 24 miles west
+      - Womerton Farm, Church Stretton: £15-£18/night, 35 miles south
+      - Ludlow Racecourse, Ludlow: £18-£22/night, 44 miles south
+  - Complete Gear Arsenal & Modular Setups
+    - Core Hardware Arsenal
+      - Double Eiger Trekker Tent & Vango Soul 200
+      - British Army Gore-Tex DPM Bivvy Bag
+      - Wise Owl Wisefly Lite Tarp: 11ft x 9ft (Black)
+      - Covacure Camping Hammock
+      - AKSOUL 10cm Inflatable Mat: 0.85 kg
+      - Coolzon 3-4 Season Sleeping Bag: 1.40 kg
+      - Nordic 480 & R5.1 Sleep Stack
+      - Clothing & Kitchen/Recon Equipment
+    - 7 Modular Setups
+      - Setup 1: Bivvy and Tarp Fortress (All-Weather)
+      - Setup 2: Ultra-Low Recon Dweller (Poncho Porch)
+      - Setup 3: Standalone Storm Bunker (Double Eiger)
+      - Setup 4: Airborne Ranger (Suspended Woodland Hang)
+      - Setup 5: Grounded Hammock Emergency Pod
+      - Setup 6: Cowboy Star-Gazer (Zero-Faff)
+      - Class 4: Basecamp Multi-Tier (Dual Living Space)
+    - Safety & Stealth Pitch Rules
+      - Bypass Coole, Swanley & Monks Lanes
+      - 3D Stealth Rule (Low silhouette & natural cover)
+      - 200m+ Buffer from Moored Boats`;
+
+/* parse an indented outline (bullets, numbers or plain lines; spaces or tabs) into a tree */
+function mmParse(txt){
+  let t=String(txt||"").replace(/\r/g,"");
+  const fence=t.match(/```[a-z]*\n([\s\S]*?)```/i); if(fence) t=fence[1];
+  const rows=[], BUL=/^(\s*)(?:[-*•+]|\d+[.)])\s+(.*)$/, lines=t.split("\n"), hasBul=lines.some(l=>BUL.test(l));
+  lines.forEach(l=>{ const raw=l.replace(/\t/g,"  "); if(!raw.trim()) return;
+    const m=raw.match(BUL); if(hasBul&&!m) return; // chatty lines around a bullet list
+    const ind=m?m[1].length:raw.match(/^\s*/)[0].length;
+    const label=(m?m[2]:raw.trim()).replace(/\*\*(.+?)\*\*/g,"$1").replace(/^#+\s*/,"").trim();
+    if(label) rows.push({ind,label:label.slice(0,160)}); });
+  if(!rows.length) return null;
+  if(!fence){ const top=Math.min(...rows.map(r=>r.ind)), cut=rows.findIndex((r,i)=>i>3&&r.ind===top); if(rows[0].ind===top&&cut>0) rows.splice(cut); } // drop a "what changed" list after the map
+  const levels=[...new Set(rows.map(r=>r.ind))].sort((a,b)=>a-b);
+  const root={label:"",kids:[]}, stack=[{d:-1,n:root}];
+  rows.forEach(r=>{ const d=levels.indexOf(r.ind), n={label:r.label,kids:[]};
+    while(stack.length>1&&stack[stack.length-1].d>=d) stack.pop();
+    stack[stack.length-1].n.kids.push(n); stack.push({d,n}); });
+  return root.kids.length===1?root.kids[0]:{label:"Nantwich-to-Anywhere Hub",kids:root.kids};
+}
+function mmOutline(n,d=0){ return "  ".repeat(d)+"- "+n.label+"\n"+n.kids.map(k=>mmOutline(k,d+1)).join(""); }
+const mmTree=()=>mmParse(S.mindmap||MM_DEFAULT)||mmParse(MM_DEFAULT);
+const mmCount=n=>n.kids.reduce((a,k)=>a+1+mmCount(k),0);
+
+const MM_PROMPT=`You're my camping notebook. Below is my "Nantwich-to-Anywhere" mind map from my camp kit app, as an indented list. Using everything in this notebook (my previous chats with you, my plans, kit lists, trips, routes and sources), update and expand it:
+
+- Keep every existing branch unless a source says it's wrong or out of date. If it is, correct it.
+- Add places, rail and bus routes, journey times, canal and footpath access points, campsites (with price per night and distance from Nantwich), kit, setups and stealth/safety rules that appear in my notes but are missing.
+- Add useful detail to existing entries where the sources give it, in the form "Name: detail".
+- Add new branches if my notes cover a topic the map doesn't have yet.
+- Don't invent anything that isn't in the sources. If unsure, leave it out.
+- Keep labels short (under 90 characters) and the map at most 4 levels deep.
+
+Reply with ONLY the updated mind map as an indented list inside one code block, using "- " bullets and two spaces per level, exactly like the format below, so I can paste it straight back into the app. After the code block, give me a short list of what you added or changed.
+
+`;
+const mmForGemini=()=>MM_PROMPT+"```\n"+mmOutline(mmTree())+"```";
+
+let MMQ="", MMOPEN=null;
+function mmNode(n,path,d){ const id=path.join("."), kids=n.kids.length, open=MMQ?true:(MMOPEN.has(id)), lab=n.label, i=lab.indexOf(": ");
+  const hit=MMQ&&lab.toLowerCase().includes(MMQ);
+  const txt=i>0&&i<60?`<b>${esc(lab.slice(0,i))}</b><span class="mmd">${esc(lab.slice(i+2))}</span>`:`<b>${esc(lab)}</b>`;
+  return `<li class="mm-n d${Math.min(d,3)}${hit?" hit":""}" data-b="${path[0]??0}"><div class="mm-p"${kids?` data-mm="${id}" role="button" aria-expanded="${open}"`:""}>${txt}${kids?`<span class="mm-c">${open?"−":kids}</span>`:""}</div>${kids&&open?`<ul>${n.kids.map((k,j)=>mmNode(k,[...path,j],d+1)).join("")}</ul>`:""}</li>`; }
+function mmFilter(n,q){ if(!q) return n; const kids=n.kids.map(k=>mmFilter(k,q)).filter(Boolean); return (n.label.toLowerCase().includes(q)||kids.length)?{label:n.label,kids}:null; }
+function mmRender(){ const ov=$("#mmOv"); if(!ov||ov.hidden) return; const T0=mmTree(), T1=mmFilter(T0,MMQ);
+  $("#mmBody").innerHTML=T1?`<div class="mm-root">${esc(T0.label)}</div><ul class="mm-tree">${T1.kids.map((k,j)=>mmNode(k,[j],0)).join("")}</ul>`:`<p class="small muted" style="padding:12px">Nothing matches “${esc(MMQ)}”.</p>`;
+  $("#mmSum").textContent=`${T0.kids.length} branches · ${mmCount(T0)} entries${S.mindmapAt?` · updated ${new Date(S.mindmapAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`:""}`; }
+function openMindMap(){ let ov=$("#mmOv"); if(!ov){ ov=document.createElement("div"); ov.id="mmOv"; document.body.appendChild(ov); }
+  MMOPEN=MMOPEN||new Set(S.mmOpen||["0","1"]); MMQ="";
+  ov.innerHTML=`<div class="sp-top"><b>🧭 Nantwich-to-Anywhere</b><button data-mm-a="x" aria-label="Close">✕</button></div>
+  <div class="mm-bar"><input type="search" id="mmQ" placeholder="Search the map…" autocomplete="off"><button data-mm-a="all" class="tog">Open all</button><button data-mm-a="none" class="tog">Close all</button></div>
+  <div class="mm-acts"><button class="pri" data-mm-a="copy">📋 Copy for Gemini</button>${navigator.share?`<button data-mm-a="share">📤 Share</button>`:""}<button data-mm-a="edit">✏️ Update</button></div>
+  <div class="small muted" id="mmSum" style="padding:0 12px 6px"></div><div id="mmBody" class="mm-body"></div>`;
+  ov.hidden=false; document.body.classList.add("sp-on"); mmRender(); }
+function closeMindMap(){ const ov=$("#mmOv"); if(ov) ov.hidden=true; document.body.classList.remove("sp-on"); S.mmOpen=[...(MMOPEN||[])]; save(); }
+function mmCopy(txt){ const done=()=>toast("Copied with the Gemini prompt. Paste it into your camping notebook");
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,()=>mmCopyOld(txt,done)); else mmCopyOld(txt,done); }
+function mmCopyOld(txt,done){ const ta=document.createElement("textarea"); ta.value=txt; ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast("Couldn't copy"); } ta.remove(); }
+function mmEdit(){ let d=$("#mmDlg"); if(!d){ d=document.createElement("dialog"); d.id="mmDlg"; document.body.appendChild(d); }
+  d.innerHTML=`<h3 style="margin-top:0">Update the mind map</h3><p class="small muted">Paste Gemini's whole reply here (the app takes the list out of the code block), or edit the list yourself. Two spaces = one level deeper.</p>
+  <textarea id="mmTxt" rows="14" style="width:100%;font-family:ui-monospace,monospace;font-size:12px">${esc(mmOutline(mmTree()))}</textarea>
+  <div id="mmPrev" class="small muted" style="margin:6px 0"></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="pri" data-mmd="save">Save</button><button data-mmd="paste">📋 Paste</button><button data-mmd="reset">Restore original</button><button data-mmd="x">Cancel</button></div>`;
+  const prev=()=>{ const t=mmParse($("#mmTxt").value); $("#mmPrev").textContent=t?`Reads as ${t.kids.length} branches and ${mmCount(t)} entries.`:"Can't find a list in that."; };
+  $("#mmTxt").oninput=prev; prev();
+  d.onclick=async e=>{ const b=e.target.closest("[data-mmd]"); if(!b) return; const k=b.dataset.mmd;
+    if(k==="x") d.close();
+    else if(k==="paste"){ try{ $("#mmTxt").value=await navigator.clipboard.readText(); prev(); }catch(err){ toast("Long-press the box and paste instead"); } }
+    else if(k==="reset"){ $("#mmTxt").value=mmOutline(mmParse(MM_DEFAULT)); prev(); }
+    else if(k==="save"){ const t=mmParse($("#mmTxt").value); if(!t||!t.kids.length){ toast("Can't find a list in that"); return; }
+      const before=S.mindmap||MM_DEFAULT, old=mmCount(mmTree()); S.mindmap=mmOutline(t); S.mindmapAt=Date.now(); save(); d.close(); mmRender(); if($("#homeRoot")) render();
+      const n=mmCount(t)-old; toast(`Mind map saved (${n>=0?"+":""}${n} entries)`,()=>{ S.mindmap=before; save(); mmRender(); render(); }); } };
+  d.showModal(); }
+document.addEventListener("click",e=>{ const ov=$("#mmOv"); if(e.target.closest("[data-open-mm]")){ e.preventDefault(); openMindMap(); return; }
+  const sq=e.target.closest("[data-mm-q]"); if(sq){ openMindMap(); MMQ=sq.dataset.mmQ; $("#mmQ").value=MMQ; mmRender(); return; }
+  if(!ov||ov.hidden||!ov.contains(e.target)) return;
+  const p=e.target.closest("[data-mm]"); if(p){ const id=p.dataset.mm; MMOPEN.has(id)?MMOPEN.delete(id):MMOPEN.add(id); mmRender(); return; }
+  const a=e.target.closest("[data-mm-a]"); if(!a) return; const k=a.dataset.mmA;
+  if(k==="x") closeMindMap();
+  else if(k==="copy") mmCopy(mmForGemini());
+  else if(k==="share") navigator.share({title:"Nantwich-to-Anywhere mind map",text:mmForGemini()}).catch(()=>{});
+  else if(k==="edit") mmEdit();
+  else if(k==="all"||k==="none"){ MMOPEN=new Set(); if(k==="all"){ const walk=(n,path)=>n.kids.forEach((c,j)=>{ const p2=[...path,j]; if(c.kids.length){ MMOPEN.add(p2.join(".")); walk(c,p2); } }); walk(mmTree(),[]); } mmRender(); } });
+document.addEventListener("input",e=>{ if(e.target.id==="mmQ"){ MMQ=e.target.value.trim().toLowerCase(); mmRender(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#mmOv")&&!$("#mmOv").hidden&&!document.querySelector("dialog[open]")) closeMindMap(); });
+function mmCardHTML(){ const t=mmTree(); return `<div class="card mmcard" data-open-mm role="button"><div><h2 style="margin:0 0 2px">🧭 Nantwich-to-Anywhere</h2><span class="small muted">${t.kids.map(k=>esc(k.label.replace(/ \(.*\)$/,""))).slice(0,6).join(" · ")}</span></div><span class="mm-go">${mmCount(t)}<small>entries</small></span></div>`; }
 
 
 /* ============================================================

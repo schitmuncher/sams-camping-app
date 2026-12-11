@@ -1,5 +1,5 @@
 // Offline cache for the Camp Kit Planner. Bump VERSION when app files change.
-const VERSION = "camp-kit-v29";
+const VERSION = "camp-kit-v30";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "./assets/empty-map.webp", "./assets/empty-place.webp", "./assets/empty-offline.webp", "./assets/empty-backup.webp",
   "./assets/ic/cat-clothing.webp", "./assets/ic/cat-hygiene.webp", "./assets/ic/cat-kitchen.webp", "./assets/ic/cat-lighting.webp", "./assets/ic/cat-other.webp", "./assets/ic/cat-packs.webp", "./assets/ic/cat-recon.webp", "./assets/ic/cat-shelter.webp", "./assets/ic/cat-sleep.webp", "./assets/ic/felt-1.webp", "./assets/ic/felt-2.webp", "./assets/ic/felt0.webp", "./assets/ic/felt1.webp", "./assets/ic/felt2.webp", "./assets/ic/go-bike.webp", "./assets/ic/go-boat.webp", "./assets/ic/go-bus.webp", "./assets/ic/go-car.webp", "./assets/ic/go-train.webp", "./assets/ic/go-walk.webp", "./assets/ic/tag-flat.webp", "./assets/ic/tag-hidden.webp", "./assets/ic/tag-livestock.webp", "./assets/ic/tag-permission.webp", "./assets/ic/tag-signal.webp", "./assets/ic/tag-walkers.webp", "./assets/ic/tag-water.webp", "./assets/ic/tag-wind.webp", "./assets/ic/v-caution.webp", "./assets/ic/v-go.webp", "./assets/ic/v-nogo.webp"];
