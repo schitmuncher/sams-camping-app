@@ -3023,13 +3023,13 @@ async function spOffline(s){ const out=$("#spWaterOut"); const L=GM_LAYERS[(SPM&
 const MM_DEFAULT=`- Nantwich-to-Anywhere Hub (Nightingale Place, CW5 5XT)
   - Direct Rail Hub from Nantwich
     - Northbound Corridor
-      - Crewe Station: 8-15 mins
+      - Crewe Station: 8-15 mins, West Coast interchange
       - Manchester Piccadilly: 42-47 mins
       - Wilmslow Station
       - Stockport Station
     - Southbound Welsh Marches Line
-      - Wrenbury: 6 mins
-      - Whitchurch: 13 mins
+      - Wrenbury: 6 mins, 1.7 mi to Larkhill Cottage
+      - Whitchurch: 13 mins, 1.9 mi to Hadley Park
       - Prees: 19 mins
       - Wem: 24 mins
       - Yorton: Request stop, 29 mins
@@ -3038,12 +3038,13 @@ const MM_DEFAULT=`- Nantwich-to-Anywhere Hub (Nightingale Place, CW5 5XT)
       - Ludlow Station
   - 1-Change Rail via Crewe & Shrewsbury
     - Via Crewe Interchange
-      - Chester: 35-45 mins
+      - Chester: 35-45 mins, canal & Merseyrail link
       - Frodsham: Sandstone Trail access
       - Acton Bridge: River Weaver & Trent & Mersey Canal
       - Alderley Edge: Sandstone escarpment & mines
       - Macclesfield Station
       - Liverpool Lime Street: 60-75 mins
+      - London Euston: ~2h 18m via Crewe
     - Via Shrewsbury Interchange
       - Chirk: Request stop
       - Ruabon Station
@@ -3053,9 +3054,13 @@ const MM_DEFAULT=`- Nantwich-to-Anywhere Hub (Nightingale Place, CW5 5XT)
   - Traffic-Free Canal & Footpath Corridors
     - Bridge 92 Access Point: Avoids Coole Lane blind bends
     - Shropshire Union Canal South: Hack Green & Coole Pilate (3.5-5 miles)
+    - Coole Pilate Bridges 81-82: Holly & oak buffer 50m off path
     - Shropshire Union Canal North: Hurleston Junction & Middlewich Branch
-    - Llangollen Canal: Swanley Locks section
-    - 14.4 km Swanley-Baddiley Loop: Ravensmoor Farmers Arms & Edleston public rights of way
+    - Nantwich to Liverpool Canal: ~40+ mi via Chester & Ellesmere Port
+    - Llangollen Canal: Swanley Locks & Baddiley Locks ridges
+    - 14.4 km Swanley-Baddiley Loop: Ravensmoor Farmers Arms & Edleston PRoW
+    - Sandstone Trail & NCR 47: Bickerton Hill, Raw Head & Bunbury
+    - Weaver Valley & South Cheshire Way: Reaseheath, Beam Bridge & Hatherton
   - Local Bus & £3 Go-Too Zone
     - Go-Too On-Demand Bus: £3 each way local transit
     - Stagecoach 84 & 84X Bus Services
@@ -3065,31 +3070,59 @@ const MM_DEFAULT=`- Nantwich-to-Anywhere Hub (Nightingale Place, CW5 5XT)
     - Peckforton & Bickerton Hills: Sandstone Trail access
   - Campsite Directory (44+ Sites Near CW5)
     - Local Tier (Under 10 Miles)
-      - The Stables, Nantwich: £15/night, 4 miles south
-      - Whitegate Farm, Tarporley: £20-£25/night, 8 miles NW
-      - Marbury Camp and Lodge: £17-£20/night, 8 miles SW
-      - Aqueduct Marina, Church Minshull: £22-£26/night, 5 miles N
+      - The Stables, Nantwich: £15/night, 4 mi S (CW5 8DH), no toilets/showers
+      - Whitegate Farm, Tarporley: £20-£25/night (£15 in note), 8 mi NW
+      - Marbury Camp and Lodge: £17-£20/night (£20 in note), 8 mi SW
+      - Aqueduct Marina, Church Minshull: £22-£26/night, 5 mi N, canal access
+      - Sunny Side Touring Park: 4 mi from Nantwich, canal & fishing lakes
     - Mid-Distance Tier (10 to 20 Miles)
-      - Park Hill Farm, Market Drayton: £10-£12/night, 12 miles south
-      - Manor Farm, Tattenhall: £15-£18/night, 14 miles NW
-      - Abbey Green Farm, Whitchurch: £15-£17/night, 14 miles SW
-      - Lower Lacon Park, Wem: £17-£22/night, 18 miles south
+      - Park Hill Farm, Market Drayton: £10-£12/night (£10 in note), 12 mi S
+      - Manor Farm, Tattenhall: £15-£18/night (£15 in note), 14 mi NW
+      - Abbey Green Farm, Whitchurch: £15-£17/night (£17 in note), 14 mi SW
+      - Lower Lacon Park, Wem: £17-£22/night (£17 in note), 18 mi S
+      - Hadley Park, Whitchurch: £22/night, 11 mi SW, canal towpath access
+      - Larkhill Cottage, Malpas: £18/night, 12 mi W, Sandstone Trail
+      - Colemere Caravan Park, Ellesmere: £20/night, 16 mi SW
     - Extended Tier (20+ Miles)
-      - Fairhaven Camping, Oswestry: £20-£23/night, 23 miles SW
-      - Plas Issa Farm, Wrexham: £18-£20/night, 24 miles west
-      - Womerton Farm, Church Stretton: £15-£18/night, 35 miles south
-      - Ludlow Racecourse, Ludlow: £18-£22/night, 44 miles south
+      - Fairhaven Camping, Oswestry: £20-£23/night, 23 mi SW
+      - Plas Issa Farm, Wrexham: £18-£20/night (£20 in note), 24 mi W
+      - Womerton Farm, Church Stretton: £15-£18/night, 35 mi S
+      - Ludlow Racecourse, Ludlow: £18-£22/night, 44 mi S
+      - Antrobus Arms, Northwich: £15/night, 20 mi N, gastropub rear
+      - Brooklyn Grange Farm, Leek: £17/night, 24 mi E, near The Roaches
+      - Green Dragon Inn, Welshpool: £12/night, 36 mi SW
+    - Free & Off-Grid Stops
+      - Middlewich Road Carpark, Nantwich: Free overnight (CW5 5QY)
+      - Neumann's Flashes Layby, Northwich: Free layby (CW11 3QH)
+      - Hatherton Lodge Farm: Low-facility paddock on South Cheshire Way
   - Complete Gear Arsenal & Modular Setups
     - Core Hardware Arsenal
-      - Double Eiger Trekker Tent & Vango Soul 200
-      - British Army Gore-Tex DPM Bivvy Bag
-      - Wise Owl Wisefly Lite Tarp: 11ft x 9ft (Black)
-      - Covacure Camping Hammock
-      - AKSOUL 10cm Inflatable Mat: 0.85 kg
-      - Coolzon 3-4 Season Sleeping Bag: 1.40 kg
-      - Nordic 480 & R5.1 Sleep Stack
-      - Clothing & Kitchen/Recon Equipment
-    - 7 Modular Setups
+      - Double Eiger Trekker Tent: 1.84 kg, £34.99, olive green, 2000HH
+      - Vango Soul 200 & Spare Poles: 2.26 kg (+0.40 kg poles), retired broken poles
+      - British Army Gore-Tex DPM Bivvy Bag: ~850 g, waterproof/windproof
+      - Wise Owl Wisefly Lite Tarp: 11ft x 9ft, 535 g (737 g listed), black
+      - Covacure Camping Hammock: 880 g, £19.00, olive green, built-in bug net
+      - Camo Multi-Use Poncho: 425 g, ground/rain/low awning use
+      - Karrimor Orkney 65L Rucksack: ~1.90 kg, £18.71, dark blue/navy
+      - North-Gate 30L Dry Bag: 610 g (850 g listed), £7.26, yellow
+      - AKSOUL 10cm Inflatable Mat: 820-889 g, £17.20, blue, R2.5 est.
+      - SIMOND MT500 Folding Foam Mat: 370 g, £16.99, R2.1
+      - Reflective Foil Mat: 150 g, £6.99, under-mat heat reflector
+      - Coolzon 3-4 Season Sleeping Bag: 1400-1450 g, £18.00, black, 8°C comfort
+      - Mountain Warehouse Nordic 480 Bag: 1900 g, red/teal, -5°C/-10°C
+      - TheFitLife Lever-Lock Poles: 500 g pair, £7.94, black/blue
+      - Pegs & Cordage: 12x 18cm alloy Y-pegs, 10x plastic screw pegs, 10m paracord
+    - Clothing, Kitchen & Recon Kit
+      - Quiksilver Parka (L): Black, showerproof (rain 1), fleece/Thinsulate
+      - Mountain Warehouse Fleece & Thermalite Trousers: Grey & navy blue
+      - Quechua BL100 Thermals & MT500 Gloves: Base layers & fleece gloves
+      - Wool-Lined Nantwich Town FC Hat & Gaiters: Grey/blue hat, black gaiters
+      - XL High-Vis Vests (5-pack): Fluorescent orange, 35 g each
+      - Aluminium Mess Kit & 1L Camo Bottles: Pan/bowls/cup, 2x 1L insulated camo
+      - Pocket Rocket Stove & 230g Gas: ~100 g stove (retired in log), 370 g canister
+      - Lights, Power & Sanitation: Headlamp/torch/lantern (dim, no red), bidet, trowel
+      - Recon & Navigation: 10x25 monocular, 23-knot card, bucket hat & bug nets
+    - 7 Modular Setups & Classes
       - Setup 1: Bivvy and Tarp Fortress (All-Weather)
       - Setup 2: Ultra-Low Recon Dweller (Poncho Porch)
       - Setup 3: Standalone Storm Bunker (Double Eiger)
@@ -3097,10 +3130,14 @@ const MM_DEFAULT=`- Nantwich-to-Anywhere Hub (Nightingale Place, CW5 5XT)
       - Setup 5: Grounded Hammock Emergency Pod
       - Setup 6: Cowboy Star-Gazer (Zero-Faff)
       - Class 4: Basecamp Multi-Tier (Dual Living Space)
+      - Bivvy Stealth Class: ~11.51-12.04 kg base weight with thermal & bivvy kit
     - Safety & Stealth Pitch Rules
       - Bypass Coole, Swanley & Monks Lanes
       - 3D Stealth Rule (Low silhouette & natural cover)
-      - 200m+ Buffer from Moored Boats`;
+      - 200m+ Buffer from Moored Boats: Avoid early boaters/dogs & noise carry
+      - Never Drink Canal Water: Agricultural run-off, fuel & heavy metals
+      - Pitch Off Towpath at Dusk, Pack at Dawn: 1 night max, step off path
+      - Condensation & Sanitation: Canal dampness; 60m water rule & pack out waste`;
 
 /* parse an indented outline (bullets, numbers or plain lines; spaces or tabs) into a tree */
 function mmParse(txt){
@@ -3134,7 +3171,9 @@ const MM_PROMPT=`You're my camping notebook. Below is my "Nantwich-to-Anywhere" 
 - Don't invent anything that isn't in the sources. If unsure, leave it out.
 - Keep labels short (under 90 characters) and the map at most 4 levels deep.
 
-Reply with ONLY the updated mind map as an indented list inside one code block (or as a downloadable .txt file if you can make one), using "- " bullets and two spaces per level, exactly like the format below, so I can paste it straight back into the app. After the code block, give me a short list of what you added or changed.
+Give me the updated mind map as a DOWNLOADABLE .txt FILE called "Nantwich-to-Anywhere_Mind_Map.txt", not as text in the chat. Create the file (with code execution, Canvas or any file tool you have) and give me the download link or button. The file must contain only the mind map as an indented list, using "- " bullets and two spaces per level, exactly like the format below, so I can load it straight back into my app.
+If you really can't create a file, put the whole mind map in ONE code block (so I can use its copy button) and nothing else inside the block.
+After the file (or code block), give me a short list of what you added or changed.
 
 `;
 const mmForGemini=()=>MM_PROMPT+"```\n"+mmOutline(mmTree())+"```";
