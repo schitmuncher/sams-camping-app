@@ -150,9 +150,9 @@ Weights and ratings were checked against retailer and manufacturer listings (Nov
 Tap the **🧭 Nantwich-to-Anywhere** card on the Trip tab. It's Sam's NotebookLM mind map: direct and one-change rail from Nantwich, canal and footpath corridors, the local bus and £3 Go-Too zone, the campsite directory, and the gear arsenal with the 7 modular setups and stealth pitch rules. Tap a branch to open it, or use Open all and search. The Trip-tab search also finds entries in the map.
 
 **Keeping it up to date with Gemini:**
-1. Tap **📋 Copy for Gemini** (or **📤 Share** to send it straight to the Gemini app). This copies a prompt plus the whole map as an indented list.
-2. Paste it into your Gemini camping notebook. The prompt asks it to correct and expand the map from your previous chats and plans, and to reply with just the updated list in a code block plus a short list of what changed.
-3. Copy Gemini's whole reply, tap **✏️ Update**, paste, check the "Reads as … entries" line and Save. The app takes the list out of the code block and ignores the rest. Undo is on the toast, and **Restore original** puts the starting map back.
+1. Tap **⬇️ Download for Gemini (.txt)**. It saves `nantwich-to-anywhere-mind-map-<date>.txt` to Downloads: the instructions for Gemini at the top and the whole map underneath. On a phone, **📤 Send file** hands the same file straight to the Gemini app. (**📋 Copy text** is still there for short maps.)
+2. Upload the file to your Gemini camping notebook and ask it to follow the instructions at the top. It's asked to correct and expand the map from your previous chats and plans, and to reply with just the updated list in a code block (or a .txt file) plus a short list of what changed.
+3. Save or export Gemini's reply as a .txt or .md file, tap **✏️ Update → 📂 Load Gemini's reply**, check the "Reads as … entries" line and Save. Pasting works too. The app takes the list out of the code block and ignores the rest. Undo is on the toast, and **Restore original** puts the starting map back.
 
 You can also edit the list by hand in Update (two spaces = one level deeper). The map is kept on the phone and goes into backups.
 

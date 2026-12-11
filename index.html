@@ -258,7 +258,7 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .cic{width:26px;height:26px;vertical-align:-7px;margin-right:7px}
 #mmOv{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column}#mmOv[hidden]{display:none}
 .mm-bar{display:flex;gap:6px;padding:8px 12px 4px}.mm-bar input{flex:1;min-width:0}.mm-bar .tog{white-space:nowrap;font-size:13px}
-.mm-acts{display:flex;gap:6px;padding:4px 12px 8px;flex-wrap:wrap}.mm-acts button{flex:1 1 auto}
+.mm-acts{display:flex;gap:6px;padding:4px 12px 8px;flex-wrap:wrap}.mm-acts button{flex:1 1 auto}.mm-acts [data-mm-a=dl]{flex-basis:100%}.mmfile{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2,#24352b);cursor:pointer;font-size:14px}
 .mm-body{flex:1;overflow:auto;padding:4px 10px 40px}
 .mm-root{display:inline-block;margin:4px 0 8px 2px;padding:8px 12px;border-radius:12px;background:#3a3f5a;color:#fff;font-weight:700;font-size:14px}
 .mm-tree,.mm-tree ul{list-style:none;margin:0;padding:0}.mm-tree ul{margin-left:14px;padding-left:12px;border-left:2px solid var(--mmc,#4c6b5a)}
@@ -3134,7 +3134,7 @@ const MM_PROMPT=`You're my camping notebook. Below is my "Nantwich-to-Anywhere" 
 - Don't invent anything that isn't in the sources. If unsure, leave it out.
 - Keep labels short (under 90 characters) and the map at most 4 levels deep.
 
-Reply with ONLY the updated mind map as an indented list inside one code block, using "- " bullets and two spaces per level, exactly like the format below, so I can paste it straight back into the app. After the code block, give me a short list of what you added or changed.
+Reply with ONLY the updated mind map as an indented list inside one code block (or as a downloadable .txt file if you can make one), using "- " bullets and two spaces per level, exactly like the format below, so I can paste it straight back into the app. After the code block, give me a short list of what you added or changed.
 
 `;
 const mmForGemini=()=>MM_PROMPT+"```\n"+mmOutline(mmTree())+"```";
@@ -3152,20 +3152,28 @@ function openMindMap(){ let ov=$("#mmOv"); if(!ov){ ov=document.createElement("d
   MMOPEN=MMOPEN||new Set(S.mmOpen||["0","1"]); MMQ="";
   ov.innerHTML=`<div class="sp-top"><b>🧭 Nantwich-to-Anywhere</b><button data-mm-a="x" aria-label="Close">✕</button></div>
   <div class="mm-bar"><input type="search" id="mmQ" placeholder="Search the map…" autocomplete="off"><button data-mm-a="all" class="tog">Open all</button><button data-mm-a="none" class="tog">Close all</button></div>
-  <div class="mm-acts"><button class="pri" data-mm-a="copy">📋 Copy for Gemini</button>${navigator.share?`<button data-mm-a="share">📤 Share</button>`:""}<button data-mm-a="edit">✏️ Update</button></div>
+  <div class="mm-acts"><button class="pri" data-mm-a="dl">⬇️ Download for Gemini (.txt)</button>${mmCanShareFile()?`<button data-mm-a="sharef">📤 Send file</button>`:""}<button data-mm-a="edit">✏️ Update</button><button data-mm-a="copy" class="tog">📋 Copy text</button></div>
   <div class="small muted" id="mmSum" style="padding:0 12px 6px"></div><div id="mmBody" class="mm-body"></div>`;
   ov.hidden=false; document.body.classList.add("sp-on"); mmRender(); }
 function closeMindMap(){ const ov=$("#mmOv"); if(ov) ov.hidden=true; document.body.classList.remove("sp-on"); S.mmOpen=[...(MMOPEN||[])]; save(); }
+const mmFname=()=>`nantwich-to-anywhere-mind-map-${todayISO()}.txt`;
+const mmFile=()=>new File([mmForGemini()],mmFname(),{type:"text/plain"});
+function mmCanShareFile(){ try{ return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.txt",{type:"text/plain"})]})); }catch(e){ return false; } }
+function mmDownload(){ const url=URL.createObjectURL(new Blob([mmForGemini()],{type:"text/plain;charset=utf-8"})), a=document.createElement("a");
+  a.href=url; a.download=mmFname(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  toast("Saved to Downloads. Upload it to your Gemini camping notebook"); }
 function mmCopy(txt){ const done=()=>toast("Copied with the Gemini prompt. Paste it into your camping notebook");
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,()=>mmCopyOld(txt,done)); else mmCopyOld(txt,done); }
 function mmCopyOld(txt,done){ const ta=document.createElement("textarea"); ta.value=txt; ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast("Couldn't copy"); } ta.remove(); }
 function mmEdit(){ let d=$("#mmDlg"); if(!d){ d=document.createElement("dialog"); d.id="mmDlg"; document.body.appendChild(d); }
-  d.innerHTML=`<h3 style="margin-top:0">Update the mind map</h3><p class="small muted">Paste Gemini's whole reply here (the app takes the list out of the code block), or edit the list yourself. Two spaces = one level deeper.</p>
+  d.innerHTML=`<h3 style="margin-top:0">Update the mind map</h3><p class="small muted">Load the file with Gemini's reply, or paste it. The app takes the list out of the code block and ignores the rest. You can also edit the list here yourself (two spaces = one level deeper).</p>
   <textarea id="mmTxt" rows="14" style="width:100%;font-family:ui-monospace,monospace;font-size:12px">${esc(mmOutline(mmTree()))}</textarea>
   <div id="mmPrev" class="small muted" style="margin:6px 0"></div>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="pri" data-mmd="save">Save</button><button data-mmd="paste">📋 Paste</button><button data-mmd="reset">Restore original</button><button data-mmd="x">Cancel</button></div>`;
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="pri" data-mmd="save">Save</button><label class="btn mmfile">📂 Load Gemini's reply (.txt / .md)<input type="file" id="mmFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label><button data-mmd="paste">📋 Paste</button><button data-mmd="reset">Restore original</button><button data-mmd="x">Cancel</button></div>`;
   const prev=()=>{ const t=mmParse($("#mmTxt").value); $("#mmPrev").textContent=t?`Reads as ${t.kids.length} branches and ${mmCount(t)} entries.`:"Can't find a list in that."; };
   $("#mmTxt").oninput=prev; prev();
+  $("#mmFile").onchange=e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>2e6){ toast("That file is too big"); return; }
+    f.text().then(t=>{ $("#mmTxt").value=t; prev(); const p=mmParse(t); toast(p?`Loaded ${f.name}`:"Couldn't find a list in that file"); }); };
   d.onclick=async e=>{ const b=e.target.closest("[data-mmd]"); if(!b) return; const k=b.dataset.mmd;
     if(k==="x") d.close();
     else if(k==="paste"){ try{ $("#mmTxt").value=await navigator.clipboard.readText(); prev(); }catch(err){ toast("Long-press the box and paste instead"); } }
@@ -3181,7 +3189,8 @@ document.addEventListener("click",e=>{ const ov=$("#mmOv"); if(e.target.closest(
   const a=e.target.closest("[data-mm-a]"); if(!a) return; const k=a.dataset.mmA;
   if(k==="x") closeMindMap();
   else if(k==="copy") mmCopy(mmForGemini());
-  else if(k==="share") navigator.share({title:"Nantwich-to-Anywhere mind map",text:mmForGemini()}).catch(()=>{});
+  else if(k==="dl") mmDownload();
+  else if(k==="sharef") navigator.share({files:[mmFile()],title:"Nantwich-to-Anywhere mind map",text:"Update my camping mind map (instructions are at the top of the file)."}).catch(()=>{});
   else if(k==="edit") mmEdit();
   else if(k==="all"||k==="none"){ MMOPEN=new Set(); if(k==="all"){ const walk=(n,path)=>n.kids.forEach((c,j)=>{ const p2=[...path,j]; if(c.kids.length){ MMOPEN.add(p2.join(".")); walk(c,p2); } }); walk(mmTree(),[]); } mmRender(); } });
 document.addEventListener("input",e=>{ if(e.target.id==="mmQ"){ MMQ=e.target.value.trim().toLowerCase(); mmRender(); } });
