@@ -272,6 +272,20 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .mm-n.d0>.mm-p{border-left:4px solid var(--mmc)}
 .mmcard{display:flex;align-items:center;gap:10px;cursor:pointer}.mmcard>div{flex:1;min-width:0}.mm-go{flex:none;text-align:center;font-weight:800;font-size:20px;line-height:1;color:var(--accent)}.mm-go small{display:block;font-size:10px;font-weight:400;color:var(--muted)}
 #mmDlg{max-width:640px;width:calc(100% - 24px)}
+#whDlg{width:100%;max-width:520px;height:100%;max-height:100%;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--text)}#whDlg::backdrop{background:#000a}
+.wh{display:flex;flex-direction:column;min-height:100%;padding-bottom:24px}.wh>*:not(.sp-top){margin-left:14px;margin-right:14px}
+.wh-wrap{position:relative;width:min(84vw,340px);aspect-ratio:1;margin:12px auto 4px!important}.wh-wrap canvas{width:100%;height:100%;display:block}
+.wh-ptr{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #f2c14e;filter:drop-shadow(0 2px 2px #000a);z-index:1}
+.wh-count{text-align:center;margin-bottom:8px}.wh-go{font-size:18px;padding:12px;font-weight:700}
+.wh-res{margin-top:12px;padding:12px;border-radius:14px;background:#24352b;border:2px solid var(--accent);display:flex;flex-direction:column;gap:6px;animation:whpop .35s ease-out}.wh-res>b{font-size:22px}
+@keyframes whpop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.wh-hist{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.wh-det{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.wh-det summary{font-weight:600;cursor:pointer}
+.wh-set{display:flex;flex-direction:column;gap:8px;margin-top:8px}#whDlg .wh-set>label:not(.chk){display:flex!important;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin:0}#whDlg .wh-set select{width:auto;min-width:120px}.wh-set select{max-width:60%}
+.wh-chips{display:flex;flex-wrap:wrap;gap:5px}.wh-chip{font-size:12.5px;padding:5px 9px;border-radius:14px;background:#2e5a37;border:1px solid #4f9a5c;display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.wh-chip small{font-size:10px;opacity:.8}.wh-chip.off{background:#2a2f2b;border-color:#3b443d;opacity:.7}.wh-chip.ex{background:#3a2626;border-color:#6b3b3b;text-decoration:line-through;opacity:.75}
+.wh-open{display:flex;flex-direction:column;width:100%;margin:2px 0 8px;padding:12px;font-size:16px;font-weight:700;border-radius:12px;background:linear-gradient(135deg,#2f6b4f,#2f557a);color:#fff;border:0}.wh-open small{font-weight:400;font-size:12px;opacity:.85}
+
 .mm-tabs{display:flex;gap:4px;padding:6px 12px 0}.mm-tabs button{flex:1;border-radius:10px 10px 0 0;border-bottom:0;padding:9px 4px;font-weight:600;font-size:14px;background:#1b2820}.mm-tabs button.on{background:#2a3d33;color:#fff;box-shadow:inset 0 -3px 0 var(--accent)}.mm-tabs small{font-weight:400;color:var(--muted)}
 #mmOpenAll{display:flex;gap:6px}#mmOpenAll[hidden]{display:none}
 .mm-foot{border-top:1px solid var(--line);padding:6px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}.mm-foot .mm-acts{padding:4px 0 0;flex-wrap:nowrap}.mm-foot .mm-acts button{flex:1 1 auto;white-space:nowrap}.mm-foot .mm-acts [data-mm-a=copy]{flex:0 0 auto}
@@ -3270,7 +3284,7 @@ function mmTrainsHTML(){ const b=mmBudget(), sort=S.mmTSort||"price";
   let L=mmLeaves().filter(x=>x.info.kind==="station"); if(MMQ) L=L.filter(x=>x.info.label.toLowerCase().includes(MMQ));
   const by={price:(a,c)=>(a.info.fmin??1e9)-(c.info.fmin??1e9)||(a.info.tmin??1e9)-(c.info.tmin??1e9),time:(a,c)=>(a.info.tmin??1e9)-(c.info.tmin??1e9),name:(a,c)=>a.info.name.localeCompare(c.info.name)}[sort];
   L.sort(by); const under=L.filter(x=>x.info.fmin!=null&&x.info.fmin<=b).length, priced=L.filter(x=>x.info.fmin!=null).length;
-  return `<div class="mm-tools"><label>Out on<input type="date" id="mmTDate" value="${mmTrainDate()}" min="${todayISO()}"></label><label>Budget £<input type="number" id="mmBudget" value="${b}" min="0" step="1" inputmode="decimal"></label><label>Sort<select id="mmTSort">${[["price","Cheapest"],["time","Quickest"],["name","A–Z"]].map(([v,l])=>`<option value="${v}"${v===sort?" selected":""}>${l}</option>`).join("")}</select></label></div>
+  return `<button class="wh-open" data-open-wheel>🎡 Spin for a random station<small>Settings: fare, time, changes, which stations</small></button><div class="mm-tools"><label>Out on<input type="date" id="mmTDate" value="${mmTrainDate()}" min="${todayISO()}"></label><label>Budget £<input type="number" id="mmBudget" value="${b}" min="0" step="1" inputmode="decimal"></label><label>Sort<select id="mmTSort">${[["price","Cheapest"],["time","Quickest"],["name","A–Z"]].map(([v,l])=>`<option value="${v}"${v===sort?" selected":""}>${l}</option>`).join("")}</select></label></div>
   <p class="small muted mm-note">Open returns from Nantwich with your 26-30 Railcard. ${priced?`${under} of ${priced} priced trips are within £${b}.`:""} Tap a trip to search it in Trainline.</p>
   <div class="mm-list">${L.map(x=>{ const f=x.info, over=f.fmin!=null&&f.fmin>b;
     return `<div class="mm-row${over?" over":""}"><a class="mm-a" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train"><b>${esc(f.name)}</b><span class="small muted">${esc(x.group)}</span>${mmChips(f)}${mmClean(f)?`<span class="small muted mm-det">${esc(mmClean(f))}</span>`:""}${f.fmin==null?`<span class="small muted">Fare not saved yet. Trainline shows it</span>`:""}</a>
@@ -3362,8 +3376,91 @@ document.addEventListener("change",e=>{ const id=e.target.id; if(!["mmTDate","mm
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#mmOv")&&!$("#mmOv").hidden&&!document.querySelector("dialog[open]")) closeMindMap(); });
 function mmCardHTML(){ const t=mmTree(), L=mmLeaves(), b=mmBudget(), cheap=L.filter(x=>x.info.kind==="station"&&x.info.fmin!=null).sort((a,c)=>a.info.fmin-c.info.fmin), nC=L.filter(x=>x.info.kind==="camp").length;
   return `<div class="card mmcard"><div data-open-mm role="button" class="mmcard-h"><div><h2 style="margin:0 0 2px">🧭 Nantwich-to-Anywhere</h2><span class="small muted">${mmCount(t)} entries · ${t.kids.length} branches</span></div><span class="mm-go">›</span></div>
-  <div class="mmcard-q"><button data-open-mm="trains">🚆 Trains${cheap.length?` <small>from ${mmMoney(cheap[0].info.fmin)}</small>`:""}</button><button data-open-mm="camps">⛺ Campsites <small>${nC}</small></button><button data-open-mm="map">🗺️ Map</button></div>
+  <div class="mmcard-q"><button data-open-mm="trains">🚆 Trains${cheap.length?` <small>from ${mmMoney(cheap[0].info.fmin)}</small>`:""}</button><button data-open-mm="camps">⛺ Campsites <small>${nC}</small></button><button data-open-wheel>🎡 Random</button><button data-open-mm="map">🗺️ Map</button></div>
   ${cheap.filter(x=>x.info.fmin<=b).length?`<div class="small muted">Within £${b}: ${cheap.filter(x=>x.info.fmin<=b).map(x=>`${esc(x.info.name)} ${mmMoney(x.info.fmin)}`).join(" · ")}</div>`:""}</div>`; }
+
+/* ================= Random station wheel =================
+   Pool = station entries from the mind map, filtered by the user's settings (S.wheel). */
+const WH_DEF={maxFare:20,maxMins:90,maxCh:"any",route:"all",unknown:true,noRepeat:true,excl:[],hist:[]};
+const WH=()=>{ S.wheel=Object.assign({},WH_DEF,S.wheel||{}); return S.wheel; };
+const WH_COL=["#2f6b4f","#8a6d2f","#2f557a","#6b3f5f","#4f7a3a","#7a4a2f","#3a6b6b","#5a4f8a"];
+function whAll(){ return mmLeaves().filter(x=>x.info.kind==="station").map(x=>({...x.info,group:x.group,route:/1-change|interchange/i.test(x.ctx.split(" > ").slice(0,-1).join(" > "))?"change":"direct"})); }
+function whWhy(s,w){ /* reason a station is off the wheel, or "" */
+  if(w.excl.includes(s.name)) return "excluded";
+  if(w.route!=="all"&&s.route!==w.route) return w.route==="direct"?"needs a change":"direct line";
+  if(s.fmin==null){ if(!w.unknown&&w.maxFare!=="") return "no fare saved"; }
+  else if(w.maxFare!==""&&s.fmin>+w.maxFare) return `£${s.fmin} > £${w.maxFare}`;
+  if(s.tmin==null){ if(!w.unknown&&w.maxMins!=="") return "no time saved"; }
+  else if(w.maxMins!==""&&s.tmin>+w.maxMins) return `${mmDur(s.tmin)} > ${mmDur(+w.maxMins)}`;
+  if(w.maxCh!=="any"&&s.ch!=null){ const lo=+String(s.ch).split("-")[0]; if(lo>+w.maxCh) return w.maxCh==="0"?"not direct":"too many changes"; }
+  if(w.maxCh==="0"&&s.ch==null&&s.route==="change") return "not direct";
+  return ""; }
+function whPool(){ const w=WH(), all=whAll(); let pool=all.filter(s=>!whWhy(s,w));
+  const recent=w.noRepeat?w.hist.slice(0,3).map(h=>h.name):[];
+  const fresh=pool.filter(s=>!recent.includes(s.name)); return {all,pool:fresh.length>=2?fresh:pool,recent}; }
+let WHROT=0, WHSPIN=false, WHLAST=null, WHHOLD=false;
+function whDraw(pool,rot){ const c=$("#whCanvas"); if(!c) return; const dpr=window.devicePixelRatio||1, W=c.clientWidth||300; c.width=W*dpr; c.height=W*dpr;
+  const g=c.getContext("2d"); g.scale(dpr,dpr); const r=W/2-6, cx=W/2, n=pool.length;
+  g.clearRect(0,0,W,W); if(!n){ g.fillStyle="#24352b"; g.beginPath(); g.arc(cx,cx,r,0,7); g.fill(); return; }
+  const seg=2*Math.PI/n;
+  for(let i=0;i<n;i++){ const a0=rot+i*seg-Math.PI/2, a1=a0+seg;
+    g.beginPath(); g.moveTo(cx,cx); g.arc(cx,cx,r,a0,a1); g.closePath(); g.fillStyle=WH_COL[i%WH_COL.length]; if(n%WH_COL.length===1&&i===n-1) g.fillStyle=WH_COL[2]; g.fill();
+    g.strokeStyle="#0b120e"; g.lineWidth=1.5; g.stroke();
+    const am=a0+seg/2, flip=Math.cos(am)<0; g.save(); g.translate(cx,cx); g.rotate(flip?am+Math.PI:am); g.textAlign=flip?"left":"right"; g.textBaseline="middle"; g.fillStyle="#fff";
+    const fs=Math.max(9,Math.min(15,Math.floor(seg*r*0.55))); g.font=`600 ${fs}px system-ui,sans-serif`;
+    let t=pool[i].name.replace(/ Station$/,""); while(g.measureText(t).width>r-34&&t.length>4) t=t.slice(0,-2)+"…"; g.fillText(t,flip?-(r-10):r-10,0); g.restore(); }
+  g.beginPath(); g.arc(cx,cx,r,0,7); g.lineWidth=4; g.strokeStyle="#d9e8dc"; g.stroke();
+  g.beginPath(); g.arc(cx,cx,22,0,7); g.fillStyle="#0e1611"; g.fill(); g.lineWidth=3; g.strokeStyle="#d9e8dc"; g.stroke();
+  g.fillStyle="#fff"; g.font="20px system-ui"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("🚆",cx,cx+1); }
+function whSettingsHTML(){ const w=WH(), {all}=whPool(), sel=(id,opts,v)=>`<select id="${id}">${opts.map(([a,b])=>`<option value="${a}"${String(v)===String(a)?" selected":""}>${b}</option>`).join("")}</select>`;
+  return `<div class="wh-set">
+  <label>Max fare${sel("whFare",[["","Any"],[10,"£10"],[15,"£15"],[20,"£20"],[25,"£25"],[30,"£30"],[40,"£40"]],w.maxFare)}</label>
+  <label>Max journey${sel("whMins",[["","Any"],[30,"30 min"],[45,"45 min"],[60,"1 hour"],[90,"1h 30m"],[120,"2 hours"],[180,"3 hours"]],w.maxMins)}</label>
+  <label>Changes${sel("whCh",[["any","Any"],["0","Direct only"],["1","Up to 1"]],w.maxCh)}</label>
+  <label>Lines${sel("whRoute",[["all","All"],["direct","Direct lines from Nantwich"],["change","Via Crewe / Shrewsbury"]],w.route)}</label>
+  <label class="chk"><input type="checkbox" id="whUnknown"${w.unknown?" checked":""}> Include stations with no fare or time saved</label>
+  <label class="chk"><input type="checkbox" id="whNoRep"${w.noRepeat?" checked":""}> Skip my last 3 results</label>
+  <div class="small muted" style="margin-top:4px">Tap a station to take it off the wheel or put it back:</div>
+  <div class="wh-chips">${all.map(s=>{ const why=whWhy(s,w); return `<button class="wh-chip${w.excl.includes(s.name)?" ex":why?" off":""}" data-wh-x="${esc(s.name)}" title="${esc(why)}">${esc(s.name.replace(/ Station$/,""))}${why&&!w.excl.includes(s.name)?`<small>${esc(why)}</small>`:""}</button>`; }).join("")}</div>
+  <button data-wh="reset" class="tog" style="margin-top:6px">Reset settings</button></div>`; }
+function whRender(){ const d=$("#whDlg"); if(!d||!d.open) return; const {pool,recent}=whPool(), w=WH();
+  $("#whCount").textContent=pool.length<2?"Fewer than 2 stations fit. Loosen the settings.":`${pool.length} station${pool.length===1?"":"s"} on the wheel${w.noRepeat&&recent.length?` (skipping ${recent.join(", ")})`:""}`;
+  $("#whGo").disabled=pool.length<2||WHSPIN; if(!WHSPIN&&!WHHOLD) whDraw(pool,WHROT);
+  $("#whSetBody").innerHTML=whSettingsHTML();
+  $("#whHist").innerHTML=w.hist.length?`<b class="small">Recent spins</b> ${w.hist.slice(0,6).map(h=>`<span class="mmchip">${esc(h.name.replace(/ Station$/,""))}</span>`).join(" ")}`:""; }
+function whResultHTML(s){ return `<div class="wh-res"><div class="small muted">You're going to…</div><b>${esc(s.name)}</b><span class="small muted">${esc(s.group)}</span>${mmChips(s)}${mmClean(s)?`<div class="small muted">${esc(mmClean(s))}</div>`:""}
+  <div class="mm-sh-b"><a class="btn pri" href="${esc(mmTrainline(s))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Open return in Trainline</a><a class="btn" href="${esc(mmMaps(s))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a></div></div>`; }
+function openWheel(){ let d=$("#whDlg"); if(!d){ d=document.createElement("dialog"); d.id="whDlg"; document.body.appendChild(d); }
+  d.innerHTML=`<div class="wh"><div class="sp-top"><b>🎡 Random station</b><button data-wh="x" aria-label="Close">✕</button></div>
+  <div class="wh-wrap"><div class="wh-ptr" aria-hidden="true"></div><canvas id="whCanvas" role="img" aria-label="Wheel of stations"></canvas></div>
+  <div class="small muted wh-count" id="whCount" aria-live="polite"></div>
+  <button class="pri wh-go" id="whGo" data-wh="spin">Spin</button>
+  <div id="whRes" aria-live="polite"></div>
+  <div id="whHist" class="wh-hist"></div>
+  <details class="wh-det"${S.whSetOpen?" open":""}><summary>⚙️ Settings</summary><div id="whSetBody"></div></details></div>`;
+  d.querySelector(".wh-det").ontoggle=e=>{ S.whSetOpen=e.target.open; save(); };
+  WHLAST=null; WHHOLD=false; d.showModal(); whRender(); }
+function whSpin(){ if(WHSPIN) return; const {pool}=whPool(); if(pool.length<2) return; const w=WH();
+  const rnd=crypto.getRandomValues(new Uint32Array(1))[0]/2**32, k=Math.floor(rnd*pool.length), n=pool.length, seg=2*Math.PI/n;
+  /* land the middle of segment k (with a little wobble) under the pointer at the top */
+  const jitter=(crypto.getRandomValues(new Uint32Array(1))[0]/2**32-.5)*seg*.6;
+  const target=-(k*seg+seg/2)+jitter, cur=((WHROT%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  let delta=((target-cur)%(2*Math.PI)+2*Math.PI)%(2*Math.PI); const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  delta+=(reduce?1:5+Math.floor(rnd*3))*2*Math.PI; const start=WHROT, dur=reduce?500:4200, t0=performance.now();
+  WHHOLD=false; whDraw(pool,WHROT); WHSPIN=true; $("#whGo").disabled=true; $("#whRes").innerHTML="";
+  const step=now=>{ const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,4); WHROT=start+delta*e; whDraw(pool,WHROT);
+    if(p<1) requestAnimationFrame(step); else { WHSPIN=false; WHHOLD=true; const s=pool[k]; WHLAST=s; try{ navigator.vibrate&&navigator.vibrate([30,40,60]); }catch(err){}
+      w.hist=[{name:s.name,at:Date.now()},...w.hist.filter(h=>h.name!==s.name)].slice(0,10); save();
+      $("#whRes").innerHTML=whResultHTML(s); $("#whGo").textContent="Spin again"; whRender(); } };
+  requestAnimationFrame(step); }
+document.addEventListener("click",e=>{ if(e.target.closest("[data-open-wheel]")){ e.preventDefault(); openWheel(); return; }
+  const d=$("#whDlg"); if(!d||!d.open||!d.contains(e.target)) return;
+  const x=e.target.closest("[data-wh-x]"); if(x){ const w=WH(), nm=x.dataset.whX; w.excl=w.excl.includes(nm)?w.excl.filter(v=>v!==nm):[...w.excl,nm]; WHHOLD=false; save(); whRender(); return; }
+  const b=e.target.closest("[data-wh]"); if(!b) return; const k=b.dataset.wh;
+  if(k==="x") d.close(); else if(k==="spin") whSpin();
+  else if(k==="reset"){ const h=WH().hist; S.wheel={...WH_DEF,excl:[],hist:h}; WHHOLD=false; save(); whRender(); } });
+document.addEventListener("change",e=>{ const m={whFare:"maxFare",whMins:"maxMins",whCh:"maxCh",whRoute:"route",whUnknown:"unknown",whNoRep:"noRepeat"}[e.target.id]; if(!m) return;
+  const w=WH(); w[m]=e.target.type==="checkbox"?e.target.checked:e.target.value; WHHOLD=false; save(); whRender(); });
 
 
 /* ============================================================
