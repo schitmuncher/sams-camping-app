@@ -300,7 +300,8 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .mm-note{margin:0 0 8px}.mm-list{display:flex;flex-direction:column;gap:8px}
 .mm-row{display:flex;gap:8px;align-items:center;padding:10px;border-radius:12px;background:#24352b;border:1px solid #35503f}.mm-row.over{opacity:.75}
 .mm-row .mm-a{flex-direction:column;align-items:flex-start}.mm-row .mm-a b{font-size:15px}.mm-det{display:block}
-.mm-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none;width:104px}.mm-btns>:first-child{grid-column:1/-1}.mm-btns>:only-child{grid-column:1/-1}.mm-btns .btn,.mm-btns button{text-align:center;text-decoration:none;font-size:13px;padding:7px 9px;white-space:nowrap}
+.mm-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none;width:126px}.mm-btns .btn,.mm-btns button{padding:7px 4px!important}
+.mm-things{flex:none;text-decoration:none;font-size:15px;padding:2px 4px;border-radius:8px;background:#2f557a66}.wh-clear{margin-left:auto;font-size:12px;padding:4px 10px}.mm-btns>:first-child{grid-column:1/-1}.mm-btns>:only-child{grid-column:1/-1}.mm-btns .btn,.mm-btns button{text-align:center;text-decoration:none;font-size:13px;padding:7px 9px;white-space:nowrap}
 #mmSheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:0}#mmSheet::backdrop{background:#0008}
 .mm-sh{padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}.mm-sh>b{font-size:17px}.mm-sh label{display:flex;flex-direction:column;gap:3px}
 .mm-sh-b{display:flex;gap:6px;flex-wrap:wrap}.mm-sh-b>*{flex:1 1 auto;text-align:center;text-decoration:none}
@@ -3252,6 +3253,13 @@ function mmMaps(info){ let q=info.name.replace(/\s*\(.*?\)\s*/g," ").trim();
   if(info.pc&&!q.includes(info.pc)) q+=" "+info.pc;
   if(!/,|\b[A-Z]{1,2}\d/.test(q)&&info.kind!=="station") q+=", Cheshire";
   return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+", UK"); }
+/* Google "things to do in <town>" for stations, campsites and places */
+function mmTown(f){ if(f.kind==="station"&&typeof whTown==="function") return whTown(f);
+  const n=f.name.replace(/\s*\(.*?\)\s*/g," ").trim();
+  if(f.kind==="camp"){ const parts=n.split(",").map(s=>s.trim()).filter(Boolean); return parts.length>1?parts[parts.length-1]:n; }
+  return n+", Cheshire"; }
+const mmThings=f=>f.kind?"https://www.google.com/search?q="+encodeURIComponent("things to do in "+mmTown(f)):"";
+const mmThingsA=(f,cls,label)=>f.kind==="station"||f.kind==="camp"?`<a class="${cls}" href="${esc(mmThings(f))}" target="_blank" rel="noopener" data-mm-go="things" aria-label="Things to do in ${esc(mmTown(f))}" title="Things to do in ${esc(mmTown(f))}">${label}</a>`:"";
 const mmMoney=v=>v===0?"Free":"£"+(Number.isInteger(v)?v:v.toFixed(2));
 const mmDur=m=>m>=60?`${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m`:`${m} min`;
 function mmChips(f){ const b=mmBudget(), out=[];
@@ -3272,7 +3280,7 @@ function mmNode(n,path,d,ctx){ const id=path.join("."), kids=n.kids.length, open
   const f=mmInfo(lab,ctx), act=f.kind==="station"?"train":f.kind==="camp"||f.kind==="place"?"maps":"";
   const cd=mmClean(f), txt=i>0&&i<60?`<b>${esc(lab.slice(0,i))}</b>${cd?`<span class="mmd">${esc(cd)}</span>`:""}`:`<b>${esc(lab)}</b>`;
   const href=act==="train"?mmTrainline(f):act==="maps"?mmMaps(f):"";
-  return `<li class="mm-n leaf d${Math.min(d,3)}${hit?" hit":""}" data-b="${path[0]??0}"><div class="mm-p${act?" go":""}">${href?`<a class="mm-a" href="${esc(href)}" target="_blank" rel="noopener" data-mm-go="${act}">`:`<span class="mm-a" data-mm-s="${id}" role="button">`}${txt}${mmChips(f)}${href?"</a>":"</span>"}${act?`<span class="mm-ico" aria-hidden="true">${act==="train"?"🚆":"📍"}</span>`:""}<button class="mm-more" data-mm-s="${id}" aria-label="More">⋯</button></div></li>`; }
+  return `<li class="mm-n leaf d${Math.min(d,3)}${hit?" hit":""}" data-b="${path[0]??0}"><div class="mm-p${act?" go":""}">${href?`<a class="mm-a" href="${esc(href)}" target="_blank" rel="noopener" data-mm-go="${act}">`:`<span class="mm-a" data-mm-s="${id}" role="button">`}${txt}${mmChips(f)}${href?"</a>":"</span>"}${act?`<span class="mm-ico" aria-hidden="true">${act==="train"?"🚆":"📍"}</span>`:""}${mmThingsA(f,"mm-things","🔎")}<button class="mm-more" data-mm-s="${id}" aria-label="More">⋯</button></div></li>`; }
 function mmFilter(n,q){ if(!q) return n; const kids=n.kids.map(k=>mmFilter(k,q)).filter(Boolean); return (n.label.toLowerCase().includes(q)||kids.length)?{label:n.label,kids,_keep:1}:null; }
 function mmMapHTML(){ const T0=mmTree(); if(!MMQ) return `<div class="mm-root">${esc(T0.label)}</div><ul class="mm-tree">${T0.kids.map((k,j)=>mmNode(k,[j],0,T0.label)).join("")}</ul>`;
   /* search keeps real paths so edits still hit the right entry */
@@ -3289,13 +3297,13 @@ function mmTrainsHTML(){ const b=mmBudget(), sort=S.mmTSort||"price";
   <p class="small muted mm-note">Open returns from Nantwich with your 26-30 Railcard. ${priced?`${under} of ${priced} priced trips are within £${b}.`:""} Tap a trip to search it in Trainline.</p>
   <div class="mm-list">${L.map(x=>{ const f=x.info, over=f.fmin!=null&&f.fmin>b;
     return `<div class="mm-row${over?" over":""}"><a class="mm-a" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train"><b>${esc(f.name)}</b><span class="small muted">${esc(x.group)}</span>${mmChips(f)}${mmClean(f)?`<span class="small muted mm-det">${esc(mmClean(f))}</span>`:""}${f.fmin==null?`<span class="small muted">Fare not saved yet. Trainline shows it</span>`:""}</a>
-    <div class="mm-btns"><a class="btn" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Trainline</a><a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍</a><button data-mm-s="${x.path.join(".")}" aria-label="More">⋯</button></div></div>`; }).join("")||`<p class="small muted">No stations match.</p>`}</div>`; }
+    <div class="mm-btns"><a class="btn" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Trainline</a><a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍</a>${mmThingsA(f,"btn","🔎")}<button data-mm-s="${x.path.join(".")}" aria-label="More">⋯</button></div></div>`; }).join("")||`<p class="small muted">No stations match.</p>`}</div>`; }
 function mmCampsHTML(){ const sort=S.mmCSort||"price"; let L=mmLeaves().filter(x=>x.info.kind==="camp"); if(MMQ) L=L.filter(x=>x.info.label.toLowerCase().includes(MMQ));
   const by={price:(a,c)=>(a.info.fmin??1e9)-(c.info.fmin??1e9),dist:(a,c)=>(a.info.mi??1e9)-(c.info.mi??1e9),tier:()=>0}[sort]; L.sort(by);
   return `<div class="mm-tools"><label>Sort<select id="mmCSort">${[["price","Cheapest"],["dist","Nearest"],["tier","By tier"]].map(([v,l])=>`<option value="${v}"${v===sort?" selected":""}>${l}</option>`).join("")}</select></label></div>
   <p class="small muted mm-note">Tap a campsite to open it in Google Maps.</p>
   <div class="mm-list">${L.map(x=>{ const f=x.info; return `<div class="mm-row"><a class="mm-a" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps"><b>${esc(f.name)}</b><span class="small muted">${esc(x.group.replace(/ \(.*\)$/,""))}</span>${mmChips(f)}${mmClean(f)?`<span class="small muted mm-det">${esc(mmClean(f))}</span>`:""}</a>
-    <div class="mm-btns"><a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a><button data-mm-s="${x.path.join(".")}" aria-label="More">⋯</button></div></div>`; }).join("")||`<p class="small muted">No campsites match.</p>`}</div>`; }
+    <div class="mm-btns"><a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a>${mmThingsA(f,"btn","🔎")}<button data-mm-s="${x.path.join(".")}" aria-label="More">⋯</button></div></div>`; }).join("")||`<p class="small muted">No campsites match.</p>`}</div>`; }
 function mmRender(){ const ov=$("#mmOv"); if(!ov||ov.hidden) return; const T0=mmTree();
   ov.querySelectorAll("[data-mm-tab]").forEach(b=>b.classList.toggle("on",b.dataset.mmTab===MMTAB));
   $("#mmOpenAll").hidden=MMTAB!=="map";
@@ -3319,7 +3327,7 @@ function mmSheet(id){ const t=mmTree(), path=id.split(".").map(Number), n=mmAt(t
   let d=$("#mmSheet"); if(!d){ d=document.createElement("dialog"); d.id="mmSheet"; document.body.appendChild(d); }
   d.innerHTML=`<div class="mm-sh"><b>${esc(f.name)}</b>${f.det?`<div class="small muted">${esc(f.det)}</div>`:""}${mmChips(f)}
   <div class="mm-sh-b">${f.kind==="station"?`<a class="btn pri" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Open return in Trainline</a>`:""}
-  ${f.kind==="station"&&typeof whThingsURL==="function"?`<a class="btn" href="${esc(whThingsURL(f))}" target="_blank" rel="noopener" data-mm-go="things">🔎 Things to do</a>`:""}
+  ${!n.kids.length?mmThingsA(f,"btn",`🔎 Things to do in ${esc(mmTown(f).split(",")[0])}`):""}
   ${!n.kids.length&&f.kind?`<a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Google Maps</a>`:""}
   <button data-ms="copy">📋 Copy</button></div>
   <label class="small">Edit<input id="msTxt" value="${esc(n.label)}"></label>
@@ -3429,7 +3437,7 @@ function whRender(){ const d=$("#whDlg"); if(!d||!d.open) return; const {pool,re
   $("#whCount").textContent=pool.length<2?"Fewer than 2 stations fit. Loosen the settings.":`${pool.length} station${pool.length===1?"":"s"} on the wheel${w.noRepeat&&recent.length?` (skipping ${recent.join(", ")})`:""}`;
   $("#whGo").disabled=pool.length<2||WHSPIN; if(!WHSPIN&&!WHHOLD) whDraw(pool,WHROT);
   $("#whSetBody").innerHTML=whSettingsHTML();
-  $("#whHist").innerHTML=w.hist.length?`<b class="small">Recent spins</b> ${w.hist.slice(0,6).map(h=>`<span class="mmchip">${esc(h.name.replace(/ Station$/,""))}</span>`).join(" ")}`:""; }
+  $("#whHist").innerHTML=w.hist.length?`<b class="small">Recent spins</b> ${w.hist.slice(0,6).map(h=>`<span class="mmchip">${esc(h.name.replace(/ Station$/,""))}</span>`).join(" ")}<button class="tog wh-clear" data-wh="clearhist">🧹 Clear</button>`:""; }
 /* the town a station serves, for a "things to do" search */
 const WH_TOWN={"manchester piccadilly":"Manchester","liverpool lime street":"Liverpool","london euston":"London","telford central":"Telford","crewe":"Crewe","whitchurch":"Whitchurch, Shropshire","wem":"Wem, Shropshire","prees":"Prees, Shropshire","yorton":"Yorton, Shropshire","wrenbury":"Wrenbury, Cheshire","acton bridge":"Acton Bridge, Cheshire","chirk":"Chirk, Wrexham","ruabon":"Ruabon, Wrexham","gobowen":"Gobowen, Oswestry","fairbourne":"Fairbourne, Gwynedd"};
 function whTown(s){ const k=s.stn||s.name.toLowerCase().replace(/\(.*?\)/g,"").replace(/\bstation\b/g,"").trim(); return WH_TOWN[k]||s.name.replace(/\s*\(.*?\)\s*/g," ").replace(/\s*Station$/i,"").trim(); }
@@ -3465,6 +3473,7 @@ document.addEventListener("click",e=>{ if(e.target.closest("[data-open-wheel]"))
   const x=e.target.closest("[data-wh-x]"); if(x){ const w=WH(), nm=x.dataset.whX; w.excl=w.excl.includes(nm)?w.excl.filter(v=>v!==nm):[...w.excl,nm]; WHHOLD=false; save(); whRender(); return; }
   const b=e.target.closest("[data-wh]"); if(!b) return; const k=b.dataset.wh;
   if(k==="x") d.close(); else if(k==="spin") whSpin();
+  else if(k==="clearhist"){ const w=WH(), old=w.hist; w.hist=[]; WHHOLD=false; save(); whRender(); toast("Recent spins cleared",()=>{ WH().hist=old; save(); whRender(); }); }
   else if(k==="reset"){ const h=WH().hist; S.wheel={...WH_DEF,excl:[],hist:h}; WHHOLD=false; save(); whRender(); } });
 document.addEventListener("change",e=>{ const m={whFare:"maxFare",whMins:"maxMins",whCh:"maxCh",whRoute:"route",whUnknown:"unknown",whNoRep:"noRepeat"}[e.target.id]; if(!m) return;
   const w=WH(); w[m]=e.target.type==="checkbox"?e.target.checked:e.target.value; WHHOLD=false; save(); whRender(); });
