@@ -149,6 +149,14 @@ Weights and ratings were checked against retailer and manufacturer listings (Nov
 
 Tap the **🧭 Nantwich-to-Anywhere** card on the Trip tab. It's Sam's NotebookLM mind map: direct and one-change rail from Nantwich, canal and footpath corridors, the local bus and £3 Go-Too zone, the campsite directory, and the gear arsenal with the 7 modular setups and stealth pitch rules. Tap a branch to open it, or use Open all and search. The Trip-tab search also finds entries in the map.
 
+**Three views:** 🗺️ **Map** (the tree), 🚆 **Trains** and ⛺ **Campsites**. The Trip-tab card jumps straight to each and lists the trips within budget.
+
+- **Trains:** every station with its time, open-return fare with your 26-30 Railcard, and changes, sorted cheapest, quickest or A–Z. Set the budget (default £20: green chips are within it, amber over) and the day you're going out. Tapping a station, in the list or the map, opens a Trainline search for an open return from Nantwich on that day from 09:30. Trainline's search link takes the stations, date, ticket type and traveller's age, but not the railcard, so add your saved 26-30 Railcard in Trainline if it isn't already ticked. Station ids come from Trainline's public route pages. Acton Bridge has none, so it opens Trainline's own search.
+- **Campsites:** price per night, miles and notes, sorted cheapest, nearest or by tier. Tapping one opens it in Google Maps (with the postcode when the map has one).
+- **⋯ on any entry:** open in Trainline or Maps, copy, edit, add an entry under it, or delete it (with undo).
+
+Prices and times live in the entry text, such as "Frodsham: £12.10-£15.75 open return (26-30 Railcard), 1h 05m-2h 12m, 1-2 changes", so Gemini updates them too. The prompt asks it to keep to that format.
+
 **Keeping it up to date with Gemini:**
 1. Tap **⬇️ Download for Gemini (.txt)**. It saves `nantwich-to-anywhere-mind-map-<date>.txt` to Downloads: the instructions for Gemini at the top and the whole map underneath. On a phone, **📤 Send file** hands the same file straight to the Gemini app. (**📋 Copy text** is still there for short maps.)
 2. Upload the file to your Gemini camping notebook and ask it to follow the instructions at the top. It's asked to correct and expand the map from your previous chats and plans, and to reply with just the updated list in a code block (or a .txt file) plus a short list of what changed.

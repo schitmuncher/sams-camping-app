@@ -272,6 +272,26 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .mm-n.d0>.mm-p{border-left:4px solid var(--mmc)}
 .mmcard{display:flex;align-items:center;gap:10px;cursor:pointer}.mmcard>div{flex:1;min-width:0}.mm-go{flex:none;text-align:center;font-weight:800;font-size:20px;line-height:1;color:var(--accent)}.mm-go small{display:block;font-size:10px;font-weight:400;color:var(--muted)}
 #mmDlg{max-width:640px;width:calc(100% - 24px)}
+.mm-tabs{display:flex;gap:4px;padding:6px 12px 0}.mm-tabs button{flex:1;border-radius:10px 10px 0 0;border-bottom:0;padding:9px 4px;font-weight:600;font-size:14px;background:#1b2820}.mm-tabs button.on{background:#2a3d33;color:#fff;box-shadow:inset 0 -3px 0 var(--accent)}.mm-tabs small{font-weight:400;color:var(--muted)}
+#mmOpenAll{display:flex;gap:6px}#mmOpenAll[hidden]{display:none}
+.mm-foot{border-top:1px solid var(--line);padding:6px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}.mm-foot .mm-acts{padding:4px 0 0;flex-wrap:nowrap}.mm-foot .mm-acts button{flex:1 1 auto;white-space:nowrap}.mm-foot .mm-acts [data-mm-a=copy]{flex:0 0 auto}
+.mm-a{color:inherit;text-decoration:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;flex:1;min-width:0}.mm-p.go{padding-right:4px}.mm-p.go:active{background:#30483a}
+.mm-p .mm-a b{font-weight:600}.mm-ico{flex:none;font-size:15px;opacity:.8}
+.mm-more{flex:none;background:none;border:0;padding:2px 6px;margin:-2px -4px -2px 0;color:var(--muted);font-size:18px;line-height:1}
+.mm-n.leaf>.mm-p{display:flex;width:100%;box-sizing:border-box}
+.mmchips{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%}.mmchip{font-size:11.5px;padding:2px 7px;border-radius:10px;background:#0003;border:1px solid #ffffff1a;color:var(--text);white-space:nowrap}
+.mmchip.ok{background:#2e5a37;border-color:#4f9a5c}.mmchip.over{background:#5a3a22;border-color:#b0743d}.mmchip.p{background:#3a3a24;border-color:#7d7a3d}.mmchip.t{background:#24384a;border-color:#3f6585}
+.mm-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:4px 0 6px}.mm-tools label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:2px}.mm-tools input,.mm-tools select{font-size:14px;padding:6px}.mm-tools input[type=number]{width:70px}
+.mm-note{margin:0 0 8px}.mm-list{display:flex;flex-direction:column;gap:8px}
+.mm-row{display:flex;gap:8px;align-items:center;padding:10px;border-radius:12px;background:#24352b;border:1px solid #35503f}.mm-row.over{opacity:.75}
+.mm-row .mm-a{flex-direction:column;align-items:flex-start}.mm-row .mm-a b{font-size:15px}.mm-det{display:block}
+.mm-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none;width:104px}.mm-btns>:first-child{grid-column:1/-1}.mm-btns>:only-child{grid-column:1/-1}.mm-btns .btn,.mm-btns button{text-align:center;text-decoration:none;font-size:13px;padding:7px 9px;white-space:nowrap}
+#mmSheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:0}#mmSheet::backdrop{background:#0008}
+.mm-sh{padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}.mm-sh>b{font-size:17px}.mm-sh label{display:flex;flex-direction:column;gap:3px}
+.mm-sh-b{display:flex;gap:6px;flex-wrap:wrap}.mm-sh-b>*{flex:1 1 auto;text-align:center;text-decoration:none}
+.mmcard{display:block;cursor:default}.mmcard-h{display:flex;align-items:center;gap:10px;cursor:pointer}.mmcard-h>div{flex:1}.mmcard .mm-go{font-size:28px}
+.mmcard-q{display:flex;gap:6px;margin:8px 0 6px}.mmcard-q button{flex:1;font-size:13px;padding:8px 4px}.mmcard-q small{color:var(--muted)}
+
 .empty{text-align:center}.empty img{display:block;margin:4px auto 6px;width:min(55%,200px);height:auto;opacity:.92}#spPanel .empty img{width:120px}
 h1 .logo{width:26px;height:26px;border-radius:7px;vertical-align:-5px;margin-right:7px}
 .verdict{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid #fff2}.verdict ul{margin:6px 0 0;padding-left:18px;font-size:14px}
@@ -3023,10 +3043,10 @@ async function spOffline(s){ const out=$("#spWaterOut"); const L=GM_LAYERS[(SPM&
 const MM_DEFAULT=`- Nantwich-to-Anywhere Hub (Nightingale Place, CW5 5XT)
   - Direct Rail Hub from Nantwich
     - Northbound Corridor
-      - Crewe Station: 8-15 mins, West Coast interchange
+      - Crewe Station: 7-15 mins direct, West Coast interchange
       - Manchester Piccadilly: 42-47 mins
-      - Wilmslow Station
-      - Stockport Station
+      - Wilmslow Station: from ~28 mins
+      - Stockport Station: from ~38 mins
     - Southbound Welsh Marches Line
       - Wrenbury: 6 mins, 1.7 mi to Larkhill Cottage
       - Whitchurch: 13 mins, 1.9 mi to Hadley Park
@@ -3034,23 +3054,23 @@ const MM_DEFAULT=`- Nantwich-to-Anywhere Hub (Nightingale Place, CW5 5XT)
       - Wem: 24 mins
       - Yorton: Request stop, 29 mins
       - Shrewsbury: 35-42 mins
-      - Church Stretton
-      - Ludlow Station
+      - Church Stretton: £27.60 open return (26-30 Railcard), 35-45 mins direct, Carding Mill Valley & the Long Mynd
+      - Ludlow Station: £30.75 open return (26-30 Railcard), 59m-1h 05m direct
   - 1-Change Rail via Crewe & Shrewsbury
     - Via Crewe Interchange
       - Chester: 35-45 mins, canal & Merseyrail link
-      - Frodsham: Sandstone Trail access
+      - Frodsham: £12.10-£15.75 open return (26-30 Railcard), 1h 05m-2h 12m, 1-2 changes, Sandstone Trail access
       - Acton Bridge: River Weaver & Trent & Mersey Canal
-      - Alderley Edge: Sandstone escarpment & mines
-      - Macclesfield Station
+      - Alderley Edge: £12.45 open return (26-30 Railcard), 28-50 mins, direct or 1 change via Crewe, sandstone escarpment & mines
+      - Macclesfield Station: from ~1h 04m, 1 change
       - Liverpool Lime Street: 60-75 mins
       - London Euston: ~2h 18m via Crewe
     - Via Shrewsbury Interchange
-      - Chirk: Request stop
-      - Ruabon Station
-      - Gobowen Station (Wild Contentment access)
+      - Chirk: £16.90 open return (26-30 Railcard), 1h 05m-1h 36m, 1-2 changes, request stop
+      - Ruabon Station: from ~1h 07m, 1 change
+      - Gobowen Station: £16.90 open return (26-30 Railcard), ~1h 07m, 1 change, Llangollen Canal & Chirk/Pontcysyllte aqueducts (Wild Contentment access)
       - Fairbourne
-      - Telford Central
+      - Telford Central: from ~1h 05m
   - Traffic-Free Canal & Footpath Corridors
     - Bridge 92 Access Point: Avoids Coole Lane blind bends
     - Shropshire Union Canal South: Hack Green & Coole Pilate (3.5-5 miles)
@@ -3167,6 +3187,8 @@ const MM_PROMPT=`You're my camping notebook. Below is my "Nantwich-to-Anywhere" 
 - Keep every existing branch unless a source says it's wrong or out of date. If it is, correct it.
 - Add places, rail and bus routes, journey times, canal and footpath access points, campsites (with price per night and distance from Nantwich), kit, setups and stealth/safety rules that appear in my notes but are missing.
 - Add useful detail to existing entries where the sources give it, in the form "Name: detail".
+- Train stations: give the open return fare from Nantwich with my 26-30 Railcard, journey time and changes, like "Frodsham: £12.10-£15.75 open return (26-30 Railcard), 1h 05m-2h 12m, 1-2 changes, Sandstone Trail access". Keep prices I already have unless you have newer ones.
+- Campsites: give the price per night, miles and direction from Nantwich and the postcode if you know it, like "The Stables, Nantwich: £15/night, 4 mi S (CW5 8DH), no toilets/showers".
 - Add new branches if my notes cover a topic the map doesn't have yet.
 - Don't invent anything that isn't in the sources. If unsure, leave it out.
 - Keep labels short (under 90 characters) and the map at most 4 levels deep.
@@ -3178,23 +3200,121 @@ After the file (or code block), give me a short list of what you added or change
 `;
 const mmForGemini=()=>MM_PROMPT+"```\n"+mmOutline(mmTree())+"```";
 
-let MMQ="", MMOPEN=null;
-function mmNode(n,path,d){ const id=path.join("."), kids=n.kids.length, open=MMQ?true:(MMOPEN.has(id)), lab=n.label, i=lab.indexOf(": ");
-  const hit=MMQ&&lab.toLowerCase().includes(MMQ);
-  const txt=i>0&&i<60?`<b>${esc(lab.slice(0,i))}</b><span class="mmd">${esc(lab.slice(i+2))}</span>`:`<b>${esc(lab)}</b>`;
-  return `<li class="mm-n d${Math.min(d,3)}${hit?" hit":""}" data-b="${path[0]??0}"><div class="mm-p"${kids?` data-mm="${id}" role="button" aria-expanded="${open}"`:""}>${txt}${kids?`<span class="mm-c">${open?"−":kids}</span>`:""}</div>${kids&&open?`<ul>${n.kids.map((k,j)=>mmNode(k,[...path,j],d+1)).join("")}</ul>`:""}</li>`; }
-function mmFilter(n,q){ if(!q) return n; const kids=n.kids.map(k=>mmFilter(k,q)).filter(Boolean); return (n.label.toLowerCase().includes(q)||kids.length)?{label:n.label,kids}:null; }
-function mmRender(){ const ov=$("#mmOv"); if(!ov||ov.hidden) return; const T0=mmTree(), T1=mmFilter(T0,MMQ);
-  $("#mmBody").innerHTML=T1?`<div class="mm-root">${esc(T0.label)}</div><ul class="mm-tree">${T1.kids.map((k,j)=>mmNode(k,[j],0)).join("")}</ul>`:`<p class="small muted" style="padding:12px">Nothing matches “${esc(MMQ)}”.</p>`;
+/* ---------- reading prices, times and places out of an entry ---------- */
+const MM_NAN="urn:trainline:generic:loc:NAN1247gb";
+/* Trainline station ids (from Trainline's public Nantwich-to-X route pages) */
+const MM_STN={"crewe":"CRE1243gb","manchester piccadilly":"MAN2968gb","wilmslow":"WML2774gb","stockport":"SPT2771gb","wrenbury":"WRE1350gb","whitchurch":"WTC1348gb","prees":"PRS1346gb","wem":"WEM1347gb","yorton":"YRT1351gb","shrewsbury":"SHR4387gb","church stretton":"CTT4365gb","ludlow":"LUD3635gb","chester":"CTR2412gb","frodsham":"FRD2284gb","alderley edge":"ALD2760gb","macclesfield":"MAC2871gb","liverpool lime street":"LIV2246gb","london euston":"EUS1444gb","chirk":"CRK4449gb","ruabon":"RUA4477gb","gobowen":"GOB4457gb","fairbourne":"FRB4416gb","telford central":"TFC4691gb"};
+const mmMins=s=>{ const h=s.match(/(\d+)\s*h(?:\s*(\d+)\s*m)?/i); if(h) return +h[1]*60+(+h[2]||0); const m=s.match(/(\d+)\s*m/i); return m?+m[1]:null; };
+function mmInfo(label,ctx){ const i=label.indexOf(": "), name=(i>0?label.slice(0,i):label).trim(), det=i>0?label.slice(i+2):"";
+  const c=(ctx||"").toLowerCase(), kind=/rail/.test(c)?"station":/campsite|off-grid|free &/.test(c)?"camp":/canal|footpath|bus|go-too|trail/.test(c)?"place":"";
+  const info={name,det,kind,label};
+  const f=label.match(/£(\d+(?:\.\d\d)?)(?:\s*[-–]\s*£?(\d+(?:\.\d\d)?))?/); if(f){ info.fmin=+f[1]; info.fmax=f[2]?+f[2]:+f[1]; }
+  if(/free (overnight|layby)/i.test(label)){ info.fmin=info.fmax=0; }
+  if(kind==="station"){ const lab2=label.replace(/(\d+)\s*[-–]\s*(\d+)\s*(mins?)\b/gi,"$1 $3-$2 $3"), toks=[];
+    lab2.replace(/(\d+)\s*h(?:\s*(\d+)\s*m)?|(\d+)\s*(?:mins?|m)\b/gi,(_,h,hm,m)=>{ toks.push(h?(+h*60+(+hm||0)):+m); return _; });
+    if(toks.length){ info.tmin=Math.min(toks[0],toks[1]??toks[0]); info.tmax=Math.max(toks[0],toks[1]??toks[0]); }
+    const ch=label.match(/(\d)(?:\s*[-–]\s*(\d))?\s*changes?/i); if(ch) info.ch=ch[2]?`${ch[1]}-${ch[2]}`:/direct or/i.test(label)?`0-${ch[1]}`:ch[1]; else if(/direct/i.test(label)) info.ch="0";
+    const key=name.toLowerCase().replace(/\(.*?\)/g,"").replace(/\bstation\b/g,"").trim(); info.stn=Object.keys(MM_STN).find(k=>key===k||key.startsWith(k+" ")||k.startsWith(key))||null; }
+  const mi=label.match(/(\d+(?:\.\d+)?)\s*mi(?:les?)?\b/i); if(mi&&kind==="camp") info.mi=+mi[1];
+  const pc=label.match(/\b([A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2})\b/); if(pc) info.pc=pc[1];
+  return info; }
+/* detail text with the bits already shown as chips taken out */
+function mmClean(f){ let d=f.det||""; if(!d) return "";
+  const notes=[]; d=d.replace(/\(£(\d+(?:\.\d\d)?) in (?:your )?notes?\)/gi,(_,v)=>{ notes.push("your notes say £"+v); return ""; });
+  if(f.kind==="camp") d=d.replace(/\d+(?:\.\d+)?\s*mi(les)? from Nantwich/gi,"");
+  d=d.replace(/£\d+(?:\.\d\d)?(?:\s*[-–]\s*£?\d+(?:\.\d\d)?)?(?:\/night)?(?:\s*open return)?(?:\s*\(26-30 Railcard\))?/gi,"");
+  if(f.kind==="station") d=d.replace(/(from\s*)?~?\s*\d+\s*h(\s*\d+\s*m)?(\s*[-–]\s*\d+\s*h(\s*\d+\s*m)?)?|(from\s*)?~?\s*\d+(\s*m)?(\s*[-–]\s*\d+)?\s*(mins?|m)\b/gi,"").replace(/\b(direct or )?\d(\s*[-–]\s*\d)?\s*changes?\b|\bdirect\b/gi,"");
+  if(f.kind==="camp") d=d.replace(/\d+(?:\.\d+)?\s*mi(les)?\b\s*(N|S|E|W|NE|NW|SE|SW|north|south|east|west)?\b/gi,"");
+  if(notes.length) d+=", "+notes.join(", ");
+  return d.replace(/\(\s*\)/g,"").replace(/\s*,\s*(,\s*)+/g,", ").replace(/^[\s,·-]+|[\s,·-]+$/g,"").replace(/\s{2,}/g," "); }
+const mmBudget=()=>+(S.mmBudget??20);
+const mmTrainDate=()=>{ const t=(typeof T==="function"&&T().date)||"", today=todayISO(); return S.mmTrainDate&&S.mmTrainDate>=today?S.mmTrainDate:t&&t>=today?t:addDays(today,1); };
+function mmTrainline(info){ const id=info.stn&&MM_STN[info.stn]; if(!id) return "https://www.thetrainline.com/";
+  const q=[["journeySearchType","open-return"],["origin",MM_NAN],["destination","urn:trainline:generic:loc:"+id],["outwardDate",mmTrainDate()+"T09:30:00"],["outwardDateType","departAfter"],["passengers[]",S.railDob||"2000-01-01"],["selectedTab","train"]];
+  return "https://www.thetrainline.com/book/results?"+q.map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&"); }
+function mmMaps(info){ let q=info.name.replace(/\s*\(.*?\)\s*/g," ").trim();
+  if(info.kind==="station") q=q.replace(/\bstation\b/i,"").trim()+" railway station";
+  if(info.pc&&!q.includes(info.pc)) q+=" "+info.pc;
+  if(!/,|\b[A-Z]{1,2}\d/.test(q)&&info.kind!=="station") q+=", Cheshire";
+  return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+", UK"); }
+const mmMoney=v=>v===0?"Free":"£"+(Number.isInteger(v)?v:v.toFixed(2));
+const mmDur=m=>m>=60?`${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m`:`${m} min`;
+function mmChips(f){ const b=mmBudget(), out=[];
+  if(f.tmin) out.push(`<span class="mmchip t">⏱ ${f.tmax&&f.tmax!==f.tmin?`${mmDur(f.tmin)}–${mmDur(f.tmax)}`:mmDur(f.tmin)}</span>`);
+  if(f.fmin!=null) out.push(`<span class="mmchip ${f.kind==="station"?(f.fmin<=b?"ok":"over"):"p"}">${f.fmin===0?"Free":`${mmMoney(f.fmin)}${f.fmax>f.fmin?`–${mmMoney(f.fmax)}`:""}${f.kind==="camp"?"/night":""}`}${f.kind==="station"?" return":""}</span>`);
+  if(f.ch!=null) out.push(`<span class="mmchip">${f.ch==="0"?"Direct":/^0-/.test(f.ch)?`Direct or ${f.ch.slice(2)} change${f.ch.slice(2)==="1"?"":"s"}`:`${f.ch} change${f.ch==="1"?"":"s"}`}</span>`);
+  if(f.mi!=null) out.push(`<span class="mmchip">${f.mi} mi</span>`);
+  return out.length?`<span class="mmchips">${out.join("")}</span>`:""; }
+/* walk the tree giving each entry its branch context */
+function mmLeaves(){ const out=[]; const walk=(n,path,ctx)=>n.kids.forEach((k,j)=>{ const p=[...path,j], c=ctx+" > "+k.label; if(k.kids.length) walk(k,p,c); else out.push({path:p,ctx:c,info:mmInfo(k.label,ctx),group:ctx.split(" > ").pop()}); }); walk(mmTree(),[],""); return out; }
+const mmAt=(t,path)=>path.reduce((n,i)=>n&&n.kids[i],t);
+
+/* ---------- views ---------- */
+let MMQ="", MMOPEN=null, MMTAB="map";
+function mmNode(n,path,d,ctx){ const id=path.join("."), kids=n.kids.length, open=MMQ?true:MMOPEN.has(id), lab=n.label, i=lab.indexOf(": ");
+  const hit=MMQ&&lab.toLowerCase().includes(MMQ), c2=ctx+" > "+lab;
+  if(kids) return `<li class="mm-n d${Math.min(d,3)}${hit?" hit":""}" data-b="${path[0]??0}"><div class="mm-p" data-mm="${id}" role="button" aria-expanded="${open}"><b>${esc(lab)}</b><span class="mm-c">${open?"−":kids}</span><button class="mm-more" data-mm-s="${id}" aria-label="More">⋯</button></div>${open?`<ul>${n.kids.map((k,j)=>mmNode(k,[...path,j],d+1,c2)).join("")}</ul>`:""}</li>`;
+  const f=mmInfo(lab,ctx), act=f.kind==="station"?"train":f.kind==="camp"||f.kind==="place"?"maps":"";
+  const cd=mmClean(f), txt=i>0&&i<60?`<b>${esc(lab.slice(0,i))}</b>${cd?`<span class="mmd">${esc(cd)}</span>`:""}`:`<b>${esc(lab)}</b>`;
+  const href=act==="train"?mmTrainline(f):act==="maps"?mmMaps(f):"";
+  return `<li class="mm-n leaf d${Math.min(d,3)}${hit?" hit":""}" data-b="${path[0]??0}"><div class="mm-p${act?" go":""}">${href?`<a class="mm-a" href="${esc(href)}" target="_blank" rel="noopener" data-mm-go="${act}">`:`<span class="mm-a" data-mm-s="${id}" role="button">`}${txt}${mmChips(f)}${href?"</a>":"</span>"}${act?`<span class="mm-ico" aria-hidden="true">${act==="train"?"🚆":"📍"}</span>`:""}<button class="mm-more" data-mm-s="${id}" aria-label="More">⋯</button></div></li>`; }
+function mmFilter(n,q){ if(!q) return n; const kids=n.kids.map(k=>mmFilter(k,q)).filter(Boolean); return (n.label.toLowerCase().includes(q)||kids.length)?{label:n.label,kids,_keep:1}:null; }
+function mmMapHTML(){ const T0=mmTree(); if(!MMQ) return `<div class="mm-root">${esc(T0.label)}</div><ul class="mm-tree">${T0.kids.map((k,j)=>mmNode(k,[j],0,T0.label)).join("")}</ul>`;
+  /* search keeps real paths so edits still hit the right entry */
+  const q=MMQ, keep=n=>n.label.toLowerCase().includes(q)||n.kids.some(keep);
+  const node=(n,path,d,ctx)=>{ if(!keep(n)) return ""; if(!n.kids.length) return mmNode(n,path,d,ctx); const id=path.join("."), c2=ctx+" > "+n.label;
+    return `<li class="mm-n d${Math.min(d,3)}${n.label.toLowerCase().includes(q)?" hit":""}" data-b="${path[0]}"><div class="mm-p" data-mm="${id}"><b>${esc(n.label)}</b><button class="mm-more" data-mm-s="${id}" aria-label="More">⋯</button></div><ul>${n.kids.map((k,j)=>node(k,[...path,j],d+1,c2)).join("")}</ul></li>`; };
+  const body=T0.kids.map((k,j)=>node(k,[j],0,T0.label)).join("");
+  return body?`<ul class="mm-tree">${body}</ul>`:`<p class="small muted" style="padding:12px">Nothing matches “${esc(MMQ)}”.</p>`; }
+function mmTrainsHTML(){ const b=mmBudget(), sort=S.mmTSort||"price";
+  let L=mmLeaves().filter(x=>x.info.kind==="station"); if(MMQ) L=L.filter(x=>x.info.label.toLowerCase().includes(MMQ));
+  const by={price:(a,c)=>(a.info.fmin??1e9)-(c.info.fmin??1e9)||(a.info.tmin??1e9)-(c.info.tmin??1e9),time:(a,c)=>(a.info.tmin??1e9)-(c.info.tmin??1e9),name:(a,c)=>a.info.name.localeCompare(c.info.name)}[sort];
+  L.sort(by); const under=L.filter(x=>x.info.fmin!=null&&x.info.fmin<=b).length, priced=L.filter(x=>x.info.fmin!=null).length;
+  return `<div class="mm-tools"><label>Out on<input type="date" id="mmTDate" value="${mmTrainDate()}" min="${todayISO()}"></label><label>Budget £<input type="number" id="mmBudget" value="${b}" min="0" step="1" inputmode="decimal"></label><label>Sort<select id="mmTSort">${[["price","Cheapest"],["time","Quickest"],["name","A–Z"]].map(([v,l])=>`<option value="${v}"${v===sort?" selected":""}>${l}</option>`).join("")}</select></label></div>
+  <p class="small muted mm-note">Open returns from Nantwich with your 26-30 Railcard. ${priced?`${under} of ${priced} priced trips are within £${b}.`:""} Tap a trip to search it in Trainline.</p>
+  <div class="mm-list">${L.map(x=>{ const f=x.info, over=f.fmin!=null&&f.fmin>b;
+    return `<div class="mm-row${over?" over":""}"><a class="mm-a" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train"><b>${esc(f.name)}</b><span class="small muted">${esc(x.group)}</span>${mmChips(f)}${mmClean(f)?`<span class="small muted mm-det">${esc(mmClean(f))}</span>`:""}${f.fmin==null?`<span class="small muted">Fare not saved yet. Trainline shows it</span>`:""}</a>
+    <div class="mm-btns"><a class="btn" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Trainline</a><a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍</a><button data-mm-s="${x.path.join(".")}" aria-label="More">⋯</button></div></div>`; }).join("")||`<p class="small muted">No stations match.</p>`}</div>`; }
+function mmCampsHTML(){ const sort=S.mmCSort||"price"; let L=mmLeaves().filter(x=>x.info.kind==="camp"); if(MMQ) L=L.filter(x=>x.info.label.toLowerCase().includes(MMQ));
+  const by={price:(a,c)=>(a.info.fmin??1e9)-(c.info.fmin??1e9),dist:(a,c)=>(a.info.mi??1e9)-(c.info.mi??1e9),tier:()=>0}[sort]; L.sort(by);
+  return `<div class="mm-tools"><label>Sort<select id="mmCSort">${[["price","Cheapest"],["dist","Nearest"],["tier","By tier"]].map(([v,l])=>`<option value="${v}"${v===sort?" selected":""}>${l}</option>`).join("")}</select></label></div>
+  <p class="small muted mm-note">Tap a campsite to open it in Google Maps.</p>
+  <div class="mm-list">${L.map(x=>{ const f=x.info; return `<div class="mm-row"><a class="mm-a" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps"><b>${esc(f.name)}</b><span class="small muted">${esc(x.group.replace(/ \(.*\)$/,""))}</span>${mmChips(f)}${mmClean(f)?`<span class="small muted mm-det">${esc(mmClean(f))}</span>`:""}</a>
+    <div class="mm-btns"><a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a><button data-mm-s="${x.path.join(".")}" aria-label="More">⋯</button></div></div>`; }).join("")||`<p class="small muted">No campsites match.</p>`}</div>`; }
+function mmRender(){ const ov=$("#mmOv"); if(!ov||ov.hidden) return; const T0=mmTree();
+  ov.querySelectorAll("[data-mm-tab]").forEach(b=>b.classList.toggle("on",b.dataset.mmTab===MMTAB));
+  $("#mmOpenAll").hidden=MMTAB!=="map";
+  $("#mmBody").innerHTML=MMTAB==="trains"?mmTrainsHTML():MMTAB==="camps"?mmCampsHTML():mmMapHTML();
   $("#mmSum").textContent=`${T0.kids.length} branches · ${mmCount(T0)} entries${S.mindmapAt?` · updated ${new Date(S.mindmapAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`:""}`; }
-function openMindMap(){ let ov=$("#mmOv"); if(!ov){ ov=document.createElement("div"); ov.id="mmOv"; document.body.appendChild(ov); }
-  MMOPEN=MMOPEN||new Set(S.mmOpen||["0","1"]); MMQ="";
+function openMindMap(tab){ let ov=$("#mmOv"); if(!ov){ ov=document.createElement("div"); ov.id="mmOv"; document.body.appendChild(ov); }
+  MMOPEN=MMOPEN||new Set(S.mmOpen||["0","1"]); MMQ=""; MMTAB=tab||S.mmTab||"map";
+  const nT=mmLeaves().filter(x=>x.info.kind==="station").length, nC=mmLeaves().filter(x=>x.info.kind==="camp").length;
   ov.innerHTML=`<div class="sp-top"><b>🧭 Nantwich-to-Anywhere</b><button data-mm-a="x" aria-label="Close">✕</button></div>
-  <div class="mm-bar"><input type="search" id="mmQ" placeholder="Search the map…" autocomplete="off"><button data-mm-a="all" class="tog">Open all</button><button data-mm-a="none" class="tog">Close all</button></div>
-  <div class="mm-acts"><button class="pri" data-mm-a="dl">⬇️ Download for Gemini (.txt)</button>${mmCanShareFile()?`<button data-mm-a="sharef">📤 Send file</button>`:""}<button data-mm-a="edit">✏️ Update</button><button data-mm-a="copy" class="tog">📋 Copy text</button></div>
-  <div class="small muted" id="mmSum" style="padding:0 12px 6px"></div><div id="mmBody" class="mm-body"></div>`;
+  <div class="mm-tabs" role="tablist"><button data-mm-tab="map">🗺️ Map</button><button data-mm-tab="trains">🚆 Trains <small>${nT}</small></button><button data-mm-tab="camps">⛺ Campsites <small>${nC}</small></button></div>
+  <div class="mm-bar"><input type="search" id="mmQ" placeholder="Search…" autocomplete="off"><span id="mmOpenAll"><button data-mm-a="all" class="tog">Open all</button><button data-mm-a="none" class="tog">Close all</button></span></div>
+  <div id="mmBody" class="mm-body"></div>
+  <div class="mm-foot"><div class="small muted" id="mmSum"></div><div class="mm-acts"><button class="pri" data-mm-a="dl">⬇️ For Gemini (.txt)</button>${mmCanShareFile()?`<button data-mm-a="sharef">📤 Send file</button>`:""}<button data-mm-a="edit">✏️ Update</button><button data-mm-a="copy" class="tog" aria-label="Copy text">📋</button></div></div>`;
   ov.hidden=false; document.body.classList.add("sp-on"); mmRender(); }
-function closeMindMap(){ const ov=$("#mmOv"); if(ov) ov.hidden=true; document.body.classList.remove("sp-on"); S.mmOpen=[...(MMOPEN||[])]; save(); }
+function closeMindMap(){ const ov=$("#mmOv"); if(ov) ov.hidden=true; document.body.classList.remove("sp-on"); S.mmOpen=[...(MMOPEN||[])]; S.mmTab=MMTAB; save(); }
+function mmSaveTree(t,msg){ const before=S.mindmap||MM_DEFAULT; S.mindmap=mmOutline(t); S.mindmapAt=Date.now(); save(); mmRender(); if($("#homeRoot")&&currentView==="home") render();
+  toast(msg,()=>{ S.mindmap=before; save(); mmRender(); }); }
+/* bottom sheet for one entry: links, copy, edit, add, delete */
+function mmSheet(id){ const t=mmTree(), path=id.split(".").map(Number), n=mmAt(t,path); if(!n) return;
+  const ctx=[t.label,...path.slice(0,-1).map((_,i)=>mmAt(t,path.slice(0,i+1)).label)].join(" > "), f=mmInfo(n.label,ctx);
+  let d=$("#mmSheet"); if(!d){ d=document.createElement("dialog"); d.id="mmSheet"; document.body.appendChild(d); }
+  d.innerHTML=`<div class="mm-sh"><b>${esc(f.name)}</b>${f.det?`<div class="small muted">${esc(f.det)}</div>`:""}${mmChips(f)}
+  <div class="mm-sh-b">${f.kind==="station"?`<a class="btn pri" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Open return in Trainline</a>`:""}
+  ${!n.kids.length&&f.kind?`<a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Google Maps</a>`:""}
+  <button data-ms="copy">📋 Copy</button></div>
+  <label class="small">Edit<input id="msTxt" value="${esc(n.label)}"></label>
+  <div class="mm-sh-b"><button data-ms="save" class="pri">Save</button><button data-ms="add">➕ Add under</button><button data-ms="del">🗑️ Delete${n.kids.length?` (+${mmCount(n)})`:""}</button><button data-ms="x">Close</button></div></div>`;
+  d.onclick=e=>{ if(e.target===d){ d.close(); return; } const b=e.target.closest("[data-ms]"); if(!b) return; const k=b.dataset.ms, tt=mmTree(), nn=mmAt(tt,path);
+    if(k==="x") d.close();
+    else if(k==="copy") mmCopyOld(n.label,()=>toast("Copied"));
+    else if(k==="save"){ const v=$("#msTxt").value.trim(); if(!v) return; nn.label=v.slice(0,160); d.close(); mmSaveTree(tt,"Entry saved"); }
+    else if(k==="add"){ const v=prompt("New entry under “"+nn.label+"”","Name: detail"); if(!v||!v.trim()) return; nn.kids.push({label:v.trim().slice(0,160),kids:[]}); MMOPEN.add(id); d.close(); mmSaveTree(tt,"Entry added"); }
+    else if(k==="del"){ const par=path.length>1?mmAt(tt,path.slice(0,-1)):tt; par.kids.splice(path[path.length-1],1); d.close(); mmSaveTree(tt,"Entry deleted"); } };
+  d.showModal(); }
 const mmFname=()=>`nantwich-to-anywhere-mind-map-${todayISO()}.txt`;
 const mmFile=()=>new File([mmForGemini()],mmFname(),{type:"text/plain"});
 function mmCanShareFile(){ try{ return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.txt",{type:"text/plain"})]})); }catch(e){ return false; } }
@@ -3221,9 +3341,12 @@ function mmEdit(){ let d=$("#mmDlg"); if(!d){ d=document.createElement("dialog")
       const before=S.mindmap||MM_DEFAULT, old=mmCount(mmTree()); S.mindmap=mmOutline(t); S.mindmapAt=Date.now(); save(); d.close(); mmRender(); if($("#homeRoot")) render();
       const n=mmCount(t)-old; toast(`Mind map saved (${n>=0?"+":""}${n} entries)`,()=>{ S.mindmap=before; save(); mmRender(); render(); }); } };
   d.showModal(); }
-document.addEventListener("click",e=>{ const ov=$("#mmOv"); if(e.target.closest("[data-open-mm]")){ e.preventDefault(); openMindMap(); return; }
-  const sq=e.target.closest("[data-mm-q]"); if(sq){ openMindMap(); MMQ=sq.dataset.mmQ; $("#mmQ").value=MMQ; mmRender(); return; }
+document.addEventListener("click",e=>{ const ov=$("#mmOv"); const om=e.target.closest("[data-open-mm]"); if(om){ e.preventDefault(); openMindMap(om.dataset.openMm||undefined); return; }
+  const sq=e.target.closest("[data-mm-q]"); if(sq){ openMindMap("map"); MMQ=sq.dataset.mmQ; $("#mmQ").value=MMQ; mmRender(); return; }
+  if(e.target.closest("[data-mm-go]")){ const g=e.target.closest("[data-mm-go]").dataset.mmGo; toast(g==="train"?"Opening Trainline: open return from Nantwich":"Opening Google Maps"); return; } // let the link open
   if(!ov||ov.hidden||!ov.contains(e.target)) return;
+  const sh=e.target.closest("[data-mm-s]"); if(sh){ e.preventDefault(); e.stopPropagation(); mmSheet(sh.dataset.mmS); return; }
+  const tb=e.target.closest("[data-mm-tab]"); if(tb){ MMTAB=tb.dataset.mmTab; S.mmTab=MMTAB; mmRender(); return; }
   const p=e.target.closest("[data-mm]"); if(p){ const id=p.dataset.mm; MMOPEN.has(id)?MMOPEN.delete(id):MMOPEN.add(id); mmRender(); return; }
   const a=e.target.closest("[data-mm-a]"); if(!a) return; const k=a.dataset.mmA;
   if(k==="x") closeMindMap();
@@ -3233,8 +3356,14 @@ document.addEventListener("click",e=>{ const ov=$("#mmOv"); if(e.target.closest(
   else if(k==="edit") mmEdit();
   else if(k==="all"||k==="none"){ MMOPEN=new Set(); if(k==="all"){ const walk=(n,path)=>n.kids.forEach((c,j)=>{ const p2=[...path,j]; if(c.kids.length){ MMOPEN.add(p2.join(".")); walk(c,p2); } }); walk(mmTree(),[]); } mmRender(); } });
 document.addEventListener("input",e=>{ if(e.target.id==="mmQ"){ MMQ=e.target.value.trim().toLowerCase(); mmRender(); } });
+document.addEventListener("change",e=>{ const id=e.target.id; if(!["mmTDate","mmBudget","mmTSort","mmCSort"].includes(id)) return;
+  if(id==="mmTDate") S.mmTrainDate=e.target.value; if(id==="mmBudget") S.mmBudget=Math.max(0,+e.target.value||0); if(id==="mmTSort") S.mmTSort=e.target.value; if(id==="mmCSort") S.mmCSort=e.target.value;
+  save(); mmRender(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#mmOv")&&!$("#mmOv").hidden&&!document.querySelector("dialog[open]")) closeMindMap(); });
-function mmCardHTML(){ const t=mmTree(); return `<div class="card mmcard" data-open-mm role="button"><div><h2 style="margin:0 0 2px">🧭 Nantwich-to-Anywhere</h2><span class="small muted">${t.kids.map(k=>esc(k.label.replace(/ \(.*\)$/,""))).slice(0,6).join(" · ")}</span></div><span class="mm-go">${mmCount(t)}<small>entries</small></span></div>`; }
+function mmCardHTML(){ const t=mmTree(), L=mmLeaves(), b=mmBudget(), cheap=L.filter(x=>x.info.kind==="station"&&x.info.fmin!=null).sort((a,c)=>a.info.fmin-c.info.fmin), nC=L.filter(x=>x.info.kind==="camp").length;
+  return `<div class="card mmcard"><div data-open-mm role="button" class="mmcard-h"><div><h2 style="margin:0 0 2px">🧭 Nantwich-to-Anywhere</h2><span class="small muted">${mmCount(t)} entries · ${t.kids.length} branches</span></div><span class="mm-go">›</span></div>
+  <div class="mmcard-q"><button data-open-mm="trains">🚆 Trains${cheap.length?` <small>from ${mmMoney(cheap[0].info.fmin)}</small>`:""}</button><button data-open-mm="camps">⛺ Campsites <small>${nC}</small></button><button data-open-mm="map">🗺️ Map</button></div>
+  ${cheap.filter(x=>x.info.fmin<=b).length?`<div class="small muted">Within £${b}: ${cheap.filter(x=>x.info.fmin<=b).map(x=>`${esc(x.info.name)} ${mmMoney(x.info.fmin)}`).join(" · ")}</div>`:""}</div>`; }
 
 
 /* ============================================================
