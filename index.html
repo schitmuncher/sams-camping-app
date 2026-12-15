@@ -279,6 +279,7 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .wh-count{text-align:center;margin-bottom:8px}.wh-go{font-size:18px;padding:12px;font-weight:700}
 .wh-res{margin-top:12px;padding:12px;border-radius:14px;background:#24352b;border:2px solid var(--accent);display:flex;flex-direction:column;gap:6px;animation:whpop .35s ease-out}.wh-res>b{font-size:22px}
 @keyframes whpop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.wh-things{display:block;text-align:center;text-decoration:none;padding:10px;font-weight:600;background:#2f557a;border-color:#3f6585;color:#fff}
 .wh-hist{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .wh-det{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.wh-det summary{font-weight:600;cursor:pointer}
 .wh-set{display:flex;flex-direction:column;gap:8px;margin-top:8px}#whDlg .wh-set>label:not(.chk){display:flex!important;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin:0}#whDlg .wh-set select{width:auto;min-width:120px}.wh-set select{max-width:60%}
@@ -3318,6 +3319,7 @@ function mmSheet(id){ const t=mmTree(), path=id.split(".").map(Number), n=mmAt(t
   let d=$("#mmSheet"); if(!d){ d=document.createElement("dialog"); d.id="mmSheet"; document.body.appendChild(d); }
   d.innerHTML=`<div class="mm-sh"><b>${esc(f.name)}</b>${f.det?`<div class="small muted">${esc(f.det)}</div>`:""}${mmChips(f)}
   <div class="mm-sh-b">${f.kind==="station"?`<a class="btn pri" href="${esc(mmTrainline(f))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Open return in Trainline</a>`:""}
+  ${f.kind==="station"&&typeof whThingsURL==="function"?`<a class="btn" href="${esc(whThingsURL(f))}" target="_blank" rel="noopener" data-mm-go="things">🔎 Things to do</a>`:""}
   ${!n.kids.length&&f.kind?`<a class="btn" href="${esc(mmMaps(f))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Google Maps</a>`:""}
   <button data-ms="copy">📋 Copy</button></div>
   <label class="small">Edit<input id="msTxt" value="${esc(n.label)}"></label>
@@ -3357,7 +3359,7 @@ function mmEdit(){ let d=$("#mmDlg"); if(!d){ d=document.createElement("dialog")
   d.showModal(); }
 document.addEventListener("click",e=>{ const ov=$("#mmOv"); const om=e.target.closest("[data-open-mm]"); if(om){ e.preventDefault(); openMindMap(om.dataset.openMm||undefined); return; }
   const sq=e.target.closest("[data-mm-q]"); if(sq){ openMindMap("map"); MMQ=sq.dataset.mmQ; $("#mmQ").value=MMQ; mmRender(); return; }
-  if(e.target.closest("[data-mm-go]")){ const g=e.target.closest("[data-mm-go]").dataset.mmGo; toast(g==="train"?"Opening Trainline: open return from Nantwich":"Opening Google Maps"); return; } // let the link open
+  if(e.target.closest("[data-mm-go]")){ const g=e.target.closest("[data-mm-go]").dataset.mmGo; toast(g==="train"?"Opening Trainline: open return from Nantwich":g==="things"?"Searching things to do":"Opening Google Maps"); return; } // let the link open
   if(!ov||ov.hidden||!ov.contains(e.target)) return;
   const sh=e.target.closest("[data-mm-s]"); if(sh){ e.preventDefault(); e.stopPropagation(); mmSheet(sh.dataset.mmS); return; }
   const tb=e.target.closest("[data-mm-tab]"); if(tb){ MMTAB=tb.dataset.mmTab; S.mmTab=MMTAB; mmRender(); return; }
@@ -3428,8 +3430,13 @@ function whRender(){ const d=$("#whDlg"); if(!d||!d.open) return; const {pool,re
   $("#whGo").disabled=pool.length<2||WHSPIN; if(!WHSPIN&&!WHHOLD) whDraw(pool,WHROT);
   $("#whSetBody").innerHTML=whSettingsHTML();
   $("#whHist").innerHTML=w.hist.length?`<b class="small">Recent spins</b> ${w.hist.slice(0,6).map(h=>`<span class="mmchip">${esc(h.name.replace(/ Station$/,""))}</span>`).join(" ")}`:""; }
+/* the town a station serves, for a "things to do" search */
+const WH_TOWN={"manchester piccadilly":"Manchester","liverpool lime street":"Liverpool","london euston":"London","telford central":"Telford","crewe":"Crewe","whitchurch":"Whitchurch, Shropshire","wem":"Wem, Shropshire","prees":"Prees, Shropshire","yorton":"Yorton, Shropshire","wrenbury":"Wrenbury, Cheshire","acton bridge":"Acton Bridge, Cheshire","chirk":"Chirk, Wrexham","ruabon":"Ruabon, Wrexham","gobowen":"Gobowen, Oswestry","fairbourne":"Fairbourne, Gwynedd"};
+function whTown(s){ const k=s.stn||s.name.toLowerCase().replace(/\(.*?\)/g,"").replace(/\bstation\b/g,"").trim(); return WH_TOWN[k]||s.name.replace(/\s*\(.*?\)\s*/g," ").replace(/\s*Station$/i,"").trim(); }
+const whThingsURL=s=>"https://www.google.com/search?q="+encodeURIComponent("things to do in "+whTown(s));
 function whResultHTML(s){ return `<div class="wh-res"><div class="small muted">You're going to…</div><b>${esc(s.name)}</b><span class="small muted">${esc(s.group)}</span>${mmChips(s)}${mmClean(s)?`<div class="small muted">${esc(mmClean(s))}</div>`:""}
-  <div class="mm-sh-b"><a class="btn pri" href="${esc(mmTrainline(s))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Open return in Trainline</a><a class="btn" href="${esc(mmMaps(s))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a></div></div>`; }
+  <div class="mm-sh-b"><a class="btn pri" href="${esc(mmTrainline(s))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Open return in Trainline</a><a class="btn" href="${esc(mmMaps(s))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a></div>
+  <a class="btn wh-things" href="${esc(whThingsURL(s))}" target="_blank" rel="noopener" data-mm-go="things">🔎 Things to do in ${esc(whTown(s).split(",")[0])}</a></div>`; }
 function openWheel(){ let d=$("#whDlg"); if(!d){ d=document.createElement("dialog"); d.id="whDlg"; document.body.appendChild(d); }
   d.innerHTML=`<div class="wh"><div class="sp-top"><b>🎡 Random station</b><button data-wh="x" aria-label="Close">✕</button></div>
   <div class="wh-wrap"><div class="wh-ptr" aria-hidden="true"></div><canvas id="whCanvas" role="img" aria-label="Wheel of stations"></canvas></div>

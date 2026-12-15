@@ -142,6 +142,8 @@ with sync_playwright() as p:
     pg.click("#whGo"); pg.wait_for_timeout(900)
     win=E("WHLAST&&WHLAST.name")
     ok("spin picks a station from the wheel and shows it with a Trainline link",win in pool and pg.is_visible("#whRes .wh-res") and "thetrainline.com/book/results" in E("document.querySelector('#whRes a').href"))
+    ok("wheel result links to a Google search of things to do there",(lambda h: h.startswith("https://www.google.com/search?q=things%20to%20do%20in%20"))(E("document.querySelector('#whRes .wh-things').href")))
+    ok("things-to-do search uses the town, not the station name",E("decodeURIComponent(whThingsURL(whAll().find(s=>s.name==='Liverpool Lime Street')))").endswith("things to do in Liverpool") and E("decodeURIComponent(whThingsURL(whAll().find(s=>s.name==='Whitchurch')))").endswith("in Whitchurch, Shropshire"))
     ok("spin is saved to recent spins and skipped next time",E("WH().hist[0].name")==win and win not in E("whPool().pool.map(s=>s.name)"))
     ok("wheel arrow points at the winner",E(f"(()=>{{const P={pool!r},n=P.length,seg=2*Math.PI/n,th=((-WHROT)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);return P[Math.floor(th/seg)%n]==={win!r}}})()"))
     pg.click("[data-wh=x]"); pg.emulate_media(reduced_motion="no-preference"); E("delete S.wheel;save()")
