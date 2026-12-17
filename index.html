@@ -280,6 +280,8 @@ body.nightmode{--bg:#120707;--panel:#1d0c0c;--panel2:#2a1212;--line:#4a2020;--te
 .wh-res{margin-top:12px;padding:12px;border-radius:14px;background:#24352b;border:2px solid var(--accent);display:flex;flex-direction:column;gap:6px;animation:whpop .35s ease-out}.wh-res>b{font-size:22px}
 @keyframes whpop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 .wh-things{display:block;text-align:center;text-decoration:none;padding:10px;font-weight:600;background:#2f557a;border-color:#3f6585;color:#fff}
+.wh-src{display:flex;gap:6px;margin-top:10px!important}.wh-src button{flex:1;padding:8px 4px;font-size:13.5px;font-weight:600;border-radius:10px;background:#1b2820}.wh-src button.on{background:#2a3d33;color:#fff;box-shadow:inset 0 -3px 0 var(--accent)}
+.wh-cn{display:flex;gap:12px;flex-wrap:wrap}.wh-never{align-self:flex-start;font-size:12.5px}
 .wh-hist{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .wh-det{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.wh-det summary{font-weight:600;cursor:pointer}
 .wh-set{display:flex;flex-direction:column;gap:8px;margin-top:8px}#whDlg .wh-set>label:not(.chk){display:flex!important;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin:0}#whDlg .wh-set select{width:auto;min-width:120px}.wh-set select{max-width:60%}
@@ -3391,11 +3393,37 @@ function mmCardHTML(){ const t=mmTree(), L=mmLeaves(), b=mmBudget(), cheap=L.fil
 
 /* ================= Random station wheel =================
    Pool = station entries from the mind map, filtered by the user's settings (S.wheel). */
-const WH_DEF={maxFare:20,maxMins:90,maxCh:"any",route:"all",unknown:true,noRepeat:true,excl:[],hist:[]};
+const WH_DEF={src:"mm",maxFare:20,maxMins:90,maxCh:"any",route:"all",unknown:true,noRepeat:true,excl:[],hist:[],
+  gbMin:0,gbMax:100,gbEst:"",gbE:true,gbW:true,gbS:true,gbDir:"any",gbNoLon:false,gbExcl:[]};
+/* every station in Great Britain: assets/stations-gb.json, [CRS,name,lat,lon,country e/s/w]
+   (from github.com/davwheat/uk-railway-stations, ODbL, originally Trainline EU's stations data) */
+const WH_HOME={lat:53.0635,lon:-2.5189}, WH_CN={e:"England",s:"Scotland",w:"Wales"};
+let WHGB=null, WHGBP=null;
+function whLoadGB(){ if(WHGB) return Promise.resolve(WHGB); if(WHGBP) return WHGBP;
+  WHGBP=fetch("assets/stations-gb.json").then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(a=>{
+    const mm={}; mmLeaves().filter(x=>x.info.kind==="station"&&x.info.stn).forEach(x=>{ mm[MM_STN[x.info.stn].slice(0,3)]={...x.info,group:x.group}; });
+    WHGB=a.filter(s=>s[0]!=="NAN").map(([crs,name,lat,lon,c])=>{ const R=3958.8,r=Math.PI/180,dp=(lat-WH_HOME.lat)*r,dl=(lon-WH_HOME.lon)*r;
+      const h=Math.sin(dp/2)**2+Math.cos(WH_HOME.lat*r)*Math.cos(lat*r)*Math.sin(dl/2)**2, mi=2*R*Math.asin(Math.sqrt(h));
+      const y=Math.sin(dl)*Math.cos(lat*r), xx=Math.cos(WH_HOME.lat*r)*Math.sin(lat*r)-Math.sin(WH_HOME.lat*r)*Math.cos(lat*r)*Math.cos(dl), br=(Math.atan2(y,xx)/r+360)%360;
+      const dir=["N","NE","E","SE","S","SW","W","NW"][Math.round(br/45)%8];
+      /* very rough: rail ~1.25x the straight line, faster over longer distances, plus a change every ~100 miles */
+      const rail=mi*1.25, est=Math.round((10+rail/(mi>100?80:mi>40?55:40)*60+Math.floor(mi/100)*20)/5)*5;
+      const known=mm[crs]; return {kind:"station",gb:true,crs,name,lat,lon,c,mi:Math.round(mi),dir,est,group:`${WH_CN[c]} · ${Math.round(mi)} mi ${dir} of Nantwich`,
+        ...(known?{fmin:known.fmin,fmax:known.fmax,tmin:known.tmin,tmax:known.tmax,ch:known.ch,stn:known.stn,det:known.det,label:known.label}:{})}; });
+    return WHGB; }).catch(e=>{ WHGBP=null; throw e; });
+  return WHGBP; }
+function whNR(s){ const d=mmTrainDate().split("-"), dd=d[2]+d[1]+d[0].slice(2);
+  return "https://www.nationalrail.co.uk/journey-planner/?type=return&origin=NAN&destination="+encodeURIComponent(s.crs)+`&leavingType=departing&leavingDate=${dd}&leavingHour=09&leavingMin=30&returnType=departing&returnDate=${dd}&returnHour=17&returnMin=30&adults=1&extraTime=0`; }
 const WH=()=>{ S.wheel=Object.assign({},WH_DEF,S.wheel||{}); return S.wheel; };
 const WH_COL=["#2f6b4f","#8a6d2f","#2f557a","#6b3f5f","#4f7a3a","#7a4a2f","#3a6b6b","#5a4f8a"];
-function whAll(){ return mmLeaves().filter(x=>x.info.kind==="station").map(x=>({...x.info,group:x.group,route:/1-change|interchange/i.test(x.ctx.split(" > ").slice(0,-1).join(" > "))?"change":"direct"})); }
+function whAll(){ if(WH().src==="gb") return WHGB||[]; return mmLeaves().filter(x=>x.info.kind==="station").map(x=>({...x.info,group:x.group,route:/1-change|interchange/i.test(x.ctx.split(" > ").slice(0,-1).join(" > "))?"change":"direct"})); }
 function whWhy(s,w){ /* reason a station is off the wheel, or "" */
+  if(s.gb){ if(w.gbExcl.includes(s.crs)) return "excluded"; if(!w["gb"+s.c.toUpperCase()]) return WH_CN[s.c];
+    if(s.mi<+w.gbMin) return "too close"; if(w.gbMax!==""&&s.mi>+w.gbMax) return "too far";
+    if(w.gbDir!=="any"&&!s.dir.includes(w.gbDir)) return "wrong direction";
+    if(w.gbNoLon&&/^London /.test(s.name)) return "London";
+    const t=s.tmin??s.est; if(w.gbEst!==""&&t>+w.gbEst) return "too long";
+    if(s.fmin!=null&&w.maxFare!==""&&s.fmin>+w.maxFare) return "over budget"; return ""; }
   if(w.excl.includes(s.name)) return "excluded";
   if(w.route!=="all"&&s.route!==w.route) return w.route==="direct"?"needs a change":"direct line";
   if(s.fmin==null){ if(!w.unknown&&w.maxFare!=="") return "no fare saved"; }
@@ -3406,9 +3434,15 @@ function whWhy(s,w){ /* reason a station is off the wheel, or "" */
   if(w.maxCh==="0"&&s.ch==null&&s.route==="change") return "not direct";
   return ""; }
 function whPool(){ const w=WH(), all=whAll(); let pool=all.filter(s=>!whWhy(s,w));
-  const recent=w.noRepeat?w.hist.slice(0,3).map(h=>h.name):[];
+  const recent=w.noRepeat?w.hist.slice(0,3).map(h=>h.name):[]; if(w.src==="gb"&&!WHGB) return {all,pool:[],recent,loading:true};
   const fresh=pool.filter(s=>!recent.includes(s.name)); return {all,pool:fresh.length>=2?fresh:pool,recent}; }
-let WHROT=0, WHSPIN=false, WHLAST=null, WHHOLD=false;
+let WHROT=0, WHSPIN=false, WHLAST=null, WHHOLD=false, WHSAMP=null;
+const WH_SHOW=20; /* most segments drawn; bigger pools show a random 20 (the winner is always one of them) */
+const whRand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/2**32*n);
+function whSample(pool,must){ if(pool.length<=WH_SHOW) return pool; const keyOf=s=>s.crs||s.name;
+  if(!must&&WHSAMP&&WHSAMP.length===WH_SHOW&&WHSAMP.every(s=>pool.some(p=>keyOf(p)===keyOf(s)))) return WHSAMP;
+  const pick=new Map(); if(must) pick.set(keyOf(must),must); while(pick.size<WH_SHOW){ const s=pool[whRand(pool.length)]; pick.set(keyOf(s),s); }
+  const arr=[...pick.values()]; for(let i=arr.length-1;i>0;i--){ const j=whRand(i+1); [arr[i],arr[j]]=[arr[j],arr[i]]; } WHSAMP=arr; return arr; }
 function whDraw(pool,rot){ const c=$("#whCanvas"); if(!c) return; const dpr=window.devicePixelRatio||1, W=c.clientWidth||300; c.width=W*dpr; c.height=W*dpr;
   const g=c.getContext("2d"); g.scale(dpr,dpr); const r=W/2-6, cx=W/2, n=pool.length;
   g.clearRect(0,0,W,W); if(!n){ g.fillStyle="#24352b"; g.beginPath(); g.arc(cx,cx,r,0,7); g.fill(); return; }
@@ -3423,6 +3457,18 @@ function whDraw(pool,rot){ const c=$("#whCanvas"); if(!c) return; const dpr=wind
   g.beginPath(); g.arc(cx,cx,22,0,7); g.fillStyle="#0e1611"; g.fill(); g.lineWidth=3; g.strokeStyle="#d9e8dc"; g.stroke();
   g.fillStyle="#fff"; g.font="20px system-ui"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("🚆",cx,cx+1); }
 function whSettingsHTML(){ const w=WH(), {all}=whPool(), sel=(id,opts,v)=>`<select id="${id}">${opts.map(([a,b])=>`<option value="${a}"${String(v)===String(a)?" selected":""}>${b}</option>`).join("")}</select>`;
+  if(w.src==="gb"){ const nm=c=>{ const s=(WHGB||[]).find(x=>x.crs===c); return s?s.name:c; };
+    return `<div class="wh-set">
+  <label>At least${sel("whGMin",[[0,"Anywhere"],[10,"10 mi away"],[25,"25 mi"],[50,"50 mi"],[100,"100 mi"],[200,"200 mi"]],w.gbMin)}</label>
+  <label>At most${sel("whGMax",[[25,"25 mi away"],[50,"50 mi"],[75,"75 mi"],[100,"100 mi"],[150,"150 mi"],[200,"200 mi"],[300,"300 mi"],["","Anywhere in GB"]],w.gbMax)}</label>
+  <label>Journey (rough)${sel("whGEst",[["","Any"],[60,"Up to 1 hour"],[90,"1h 30m"],[120,"2 hours"],[180,"3 hours"],[240,"4 hours"]],w.gbEst)}</label>
+  <label>Direction${sel("whGDir",[["any","Any"],["N","North"],["E","East"],["S","South"],["W","West"]],w.gbDir)}</label>
+  <div class="wh-cn"><label class="chk"><input type="checkbox" id="whGE"${w.gbE?" checked":""}> England</label><label class="chk"><input type="checkbox" id="whGW"${w.gbW?" checked":""}> Wales</label><label class="chk"><input type="checkbox" id="whGS"${w.gbS?" checked":""}> Scotland</label></div>
+  <label class="chk"><input type="checkbox" id="whGLon"${w.gbNoLon?" checked":""}> Skip London stations</label>
+  <label class="chk"><input type="checkbox" id="whNoRep"${w.noRepeat?" checked":""}> Skip my last 3 results</label>
+  <div class="small muted">Distances are in a straight line from Nantwich. Journey times are a rough guess from the distance, except for your mind-map stations, which use your saved times. Your max fare (${w.maxFare===""?"any":"£"+w.maxFare}) only rules out stations with a saved fare.</div>
+  ${w.gbExcl.length?`<div class="small muted">Never land here (tap to put back):</div><div class="wh-chips">${w.gbExcl.map(c=>`<button class="wh-chip ex" data-wh-gx="${esc(c)}">${esc(nm(c))}</button>`).join("")}</div>`:""}
+  <button data-wh="reset" class="tog" style="margin-top:6px">Reset settings</button></div>`; }
   return `<div class="wh-set">
   <label>Max fare${sel("whFare",[["","Any"],[10,"£10"],[15,"£15"],[20,"£20"],[25,"£25"],[30,"£30"],[40,"£40"]],w.maxFare)}</label>
   <label>Max journey${sel("whMins",[["","Any"],[30,"30 min"],[45,"45 min"],[60,"1 hour"],[90,"1h 30m"],[120,"2 hours"],[180,"3 hours"]],w.maxMins)}</label>
@@ -3434,19 +3480,28 @@ function whSettingsHTML(){ const w=WH(), {all}=whPool(), sel=(id,opts,v)=>`<sele
   <div class="wh-chips">${all.map(s=>{ const why=whWhy(s,w); return `<button class="wh-chip${w.excl.includes(s.name)?" ex":why?" off":""}" data-wh-x="${esc(s.name)}" title="${esc(why)}">${esc(s.name.replace(/ Station$/,""))}${why&&!w.excl.includes(s.name)?`<small>${esc(why)}</small>`:""}</button>`; }).join("")}</div>
   <button data-wh="reset" class="tog" style="margin-top:6px">Reset settings</button></div>`; }
 function whRender(){ const d=$("#whDlg"); if(!d||!d.open) return; const {pool,recent}=whPool(), w=WH();
-  $("#whCount").textContent=pool.length<2?"Fewer than 2 stations fit. Loosen the settings.":`${pool.length} station${pool.length===1?"":"s"} on the wheel${w.noRepeat&&recent.length?` (skipping ${recent.join(", ")})`:""}`;
-  $("#whGo").disabled=pool.length<2||WHSPIN; if(!WHSPIN&&!WHHOLD) whDraw(pool,WHROT);
+  const lp=whPool(); if(lp.loading){ $("#whCount").textContent="Loading every station in Great Britain…"; whLoadGB().then(()=>whRender(),()=>{ $("#whCount").textContent="Couldn't load the station list. Check your signal and try again."; }); }
+  else $("#whCount").textContent=pool.length<2?"Fewer than 2 stations fit. Loosen the settings.":`${pool.length.toLocaleString("en-GB")} station${pool.length===1?"":"s"} in the draw${pool.length>WH_SHOW?` (the wheel shows ${WH_SHOW} of them)`:""}${w.noRepeat&&recent.length?` · skipping ${recent.join(", ")}`:""}`;
+  $("#whSrc").innerHTML=[["mm","🧭 My mind map"],["gb","🇬🇧 All of Great Britain"]].map(([v,l])=>`<button data-wh-src="${v}" class="${w.src===v?"on":""}">${l}</button>`).join("");
+  $("#whGo").disabled=pool.length<2||WHSPIN; if(!WHSPIN&&!WHHOLD) whDraw(whSample(pool),WHROT);
   $("#whSetBody").innerHTML=whSettingsHTML();
   $("#whHist").innerHTML=w.hist.length?`<b class="small">Recent spins</b> ${w.hist.slice(0,6).map(h=>`<span class="mmchip">${esc(h.name.replace(/ Station$/,""))}</span>`).join(" ")}<button class="tog wh-clear" data-wh="clearhist">🧹 Clear</button>`:""; }
 /* the town a station serves, for a "things to do" search */
 const WH_TOWN={"manchester piccadilly":"Manchester","liverpool lime street":"Liverpool","london euston":"London","telford central":"Telford","crewe":"Crewe","whitchurch":"Whitchurch, Shropshire","wem":"Wem, Shropshire","prees":"Prees, Shropshire","yorton":"Yorton, Shropshire","wrenbury":"Wrenbury, Cheshire","acton bridge":"Acton Bridge, Cheshire","chirk":"Chirk, Wrexham","ruabon":"Ruabon, Wrexham","gobowen":"Gobowen, Oswestry","fairbourne":"Fairbourne, Gwynedd"};
-function whTown(s){ const k=s.stn||s.name.toLowerCase().replace(/\(.*?\)/g,"").replace(/\bstation\b/g,"").trim(); return WH_TOWN[k]||s.name.replace(/\s*\(.*?\)\s*/g," ").replace(/\s*Station$/i,"").trim(); }
+function whTown(s){ if(s.gb&&!s.stn) return s.name.replace(/\s*\(.*?\)\s*/g," ").replace(/^London /,"").trim()+", "+WH_CN[s.c]; const k=s.stn||s.name.toLowerCase().replace(/\(.*?\)/g,"").replace(/\bstation\b/g,"").trim(); return WH_TOWN[k]||s.name.replace(/\s*\(.*?\)\s*/g," ").replace(/\s*Station$/i,"").trim(); }
 const whThingsURL=s=>"https://www.google.com/search?q="+encodeURIComponent("things to do in "+whTown(s));
-function whResultHTML(s){ return `<div class="wh-res"><div class="small muted">You're going to…</div><b>${esc(s.name)}</b><span class="small muted">${esc(s.group)}</span>${mmChips(s)}${mmClean(s)?`<div class="small muted">${esc(mmClean(s))}</div>`:""}
+function whResultHTML(s){ if(s.gb&&!s.stn) return `<div class="wh-res"><div class="small muted">You're going to…</div><b>${esc(s.name)}</b><span class="small muted">${esc(s.group)}</span>
+  <span class="mmchips"><span class="mmchip t">⏱ ~${mmDur(s.est)} (rough guess)</span><span class="mmchip">${s.mi} mi ${s.dir}</span><span class="mmchip">${esc(s.crs)}</span></span>
+  <div class="small muted">Fare and real times: tap National Rail. It searches a day return from Nantwich (out 09:30, back 17:30 on ${new Date(mmTrainDate()).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}). Add your 26-30 Railcard there.</div>
+  <div class="mm-sh-b"><a class="btn pri" href="${esc(whNR(s))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Times & fares (National Rail)</a><a class="btn" href="${esc(mmMaps(s))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a></div>
+  <a class="btn wh-things" href="${esc(whThingsURL(s))}" target="_blank" rel="noopener" data-mm-go="things">🔎 Things to do in ${esc(whTown(s).split(",")[0])}</a>
+  <button class="tog wh-never" data-wh-never="${esc(s.crs)}">🚫 Never land here</button></div>`;
+  return `<div class="wh-res"><div class="small muted">You're going to…</div><b>${esc(s.name)}</b><span class="small muted">${esc(s.group)}</span>${mmChips(s)}${mmClean(s)?`<div class="small muted">${esc(mmClean(s))}</div>`:""}
   <div class="mm-sh-b"><a class="btn pri" href="${esc(mmTrainline(s))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Open return in Trainline</a><a class="btn" href="${esc(mmMaps(s))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a></div>
   <a class="btn wh-things" href="${esc(whThingsURL(s))}" target="_blank" rel="noopener" data-mm-go="things">🔎 Things to do in ${esc(whTown(s).split(",")[0])}</a></div>`; }
 function openWheel(){ let d=$("#whDlg"); if(!d){ d=document.createElement("dialog"); d.id="whDlg"; document.body.appendChild(d); }
   d.innerHTML=`<div class="wh"><div class="sp-top"><b>🎡 Random station</b><button data-wh="x" aria-label="Close">✕</button></div>
+  <div class="wh-src" id="whSrc" role="tablist"></div>
   <div class="wh-wrap"><div class="wh-ptr" aria-hidden="true"></div><canvas id="whCanvas" role="img" aria-label="Wheel of stations"></canvas></div>
   <div class="small muted wh-count" id="whCount" aria-live="polite"></div>
   <button class="pri wh-go" id="whGo" data-wh="spin">Spin</button>
@@ -3455,8 +3510,8 @@ function openWheel(){ let d=$("#whDlg"); if(!d){ d=document.createElement("dialo
   <details class="wh-det"${S.whSetOpen?" open":""}><summary>⚙️ Settings</summary><div id="whSetBody"></div></details></div>`;
   d.querySelector(".wh-det").ontoggle=e=>{ S.whSetOpen=e.target.open; save(); };
   WHLAST=null; WHHOLD=false; d.showModal(); whRender(); }
-function whSpin(){ if(WHSPIN) return; const {pool}=whPool(); if(pool.length<2) return; const w=WH();
-  const rnd=crypto.getRandomValues(new Uint32Array(1))[0]/2**32, k=Math.floor(rnd*pool.length), n=pool.length, seg=2*Math.PI/n;
+function whSpin(){ if(WHSPIN) return; const {pool:full}=whPool(); if(full.length<2) return; const w=WH();
+  const win=full[whRand(full.length)], pool=whSample(full,win), rnd=Math.random(), k=pool.indexOf(win), n=pool.length, seg=2*Math.PI/n;
   /* land the middle of segment k (with a little wobble) under the pointer at the top */
   const jitter=(crypto.getRandomValues(new Uint32Array(1))[0]/2**32-.5)*seg*.6;
   const target=-(k*seg+seg/2)+jitter, cur=((WHROT%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
@@ -3465,18 +3520,21 @@ function whSpin(){ if(WHSPIN) return; const {pool}=whPool(); if(pool.length<2) r
   WHHOLD=false; whDraw(pool,WHROT); WHSPIN=true; $("#whGo").disabled=true; $("#whRes").innerHTML="";
   const step=now=>{ const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,4); WHROT=start+delta*e; whDraw(pool,WHROT);
     if(p<1) requestAnimationFrame(step); else { WHSPIN=false; WHHOLD=true; const s=pool[k]; WHLAST=s; try{ navigator.vibrate&&navigator.vibrate([30,40,60]); }catch(err){}
-      w.hist=[{name:s.name,at:Date.now()},...w.hist.filter(h=>h.name!==s.name)].slice(0,10); save();
+      w.hist=[{name:s.name,crs:s.crs,at:Date.now()},...w.hist.filter(h=>h.name!==s.name)].slice(0,10); save();
       $("#whRes").innerHTML=whResultHTML(s); $("#whGo").textContent="Spin again"; whRender(); } };
   requestAnimationFrame(step); }
 document.addEventListener("click",e=>{ if(e.target.closest("[data-open-wheel]")){ e.preventDefault(); openWheel(); return; }
   const d=$("#whDlg"); if(!d||!d.open||!d.contains(e.target)) return;
   const x=e.target.closest("[data-wh-x]"); if(x){ const w=WH(), nm=x.dataset.whX; w.excl=w.excl.includes(nm)?w.excl.filter(v=>v!==nm):[...w.excl,nm]; WHHOLD=false; save(); whRender(); return; }
+  const sb=e.target.closest("[data-wh-src]"); if(sb){ WH().src=sb.dataset.whSrc; WHSAMP=null; WHHOLD=false; $("#whRes").innerHTML=""; save(); whRender(); return; }
+  const nv=e.target.closest("[data-wh-never]"); if(nv){ const w=WH(), c=nv.dataset.whNever; if(!w.gbExcl.includes(c)) w.gbExcl.push(c); WHSAMP=null; WHHOLD=false; $("#whRes").innerHTML=""; save(); whRender(); toast("Won't land there again",()=>{ WH().gbExcl=WH().gbExcl.filter(v=>v!==c); save(); whRender(); }); return; }
+  const gx=e.target.closest("[data-wh-gx]"); if(gx){ const w=WH(); w.gbExcl=w.gbExcl.filter(v=>v!==gx.dataset.whGx); save(); whRender(); return; }
   const b=e.target.closest("[data-wh]"); if(!b) return; const k=b.dataset.wh;
   if(k==="x") d.close(); else if(k==="spin") whSpin();
   else if(k==="clearhist"){ const w=WH(), old=w.hist; w.hist=[]; WHHOLD=false; save(); whRender(); toast("Recent spins cleared",()=>{ WH().hist=old; save(); whRender(); }); }
-  else if(k==="reset"){ const h=WH().hist; S.wheel={...WH_DEF,excl:[],hist:h}; WHHOLD=false; save(); whRender(); } });
-document.addEventListener("change",e=>{ const m={whFare:"maxFare",whMins:"maxMins",whCh:"maxCh",whRoute:"route",whUnknown:"unknown",whNoRep:"noRepeat"}[e.target.id]; if(!m) return;
-  const w=WH(); w[m]=e.target.type==="checkbox"?e.target.checked:e.target.value; WHHOLD=false; save(); whRender(); });
+  else if(k==="reset"){ const h=WH().hist, src=WH().src; S.wheel={...WH_DEF,excl:[],gbExcl:[],hist:h,src}; WHSAMP=null; WHHOLD=false; save(); whRender(); } });
+document.addEventListener("change",e=>{ const m={whFare:"maxFare",whMins:"maxMins",whCh:"maxCh",whRoute:"route",whUnknown:"unknown",whNoRep:"noRepeat",whGMin:"gbMin",whGMax:"gbMax",whGEst:"gbEst",whGE:"gbE",whGW:"gbW",whGS:"gbS",whGDir:"gbDir",whGLon:"gbNoLon"}[e.target.id]; if(!m) return;
+  const w=WH(); w[m]=e.target.type==="checkbox"?e.target.checked:e.target.value; WHHOLD=false; WHSAMP=null; save(); whRender(); });
 
 
 /* ============================================================
