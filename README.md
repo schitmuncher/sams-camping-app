@@ -145,6 +145,10 @@ Weights and ratings were checked against retailer and manufacturer listings (Nov
 
 ## Credits
 
+## Sam's kit is built in
+
+`seed.js` holds Sam's kit (62 items), loadouts, trips, home area and Meet-ups, taken from his phone backup of 30 Dec 2026. A fresh install, a new phone, or cleared browser storage starts from it instead of the example kit. A phone that already has data keeps its own. Old game saves and screen settings are left out. To refresh it, export a backup on the phone and replace `seed.js` with the new data.
+
 ## Meet-ups
 
 The **👥 Meet-ups** card on the Trip tab keeps a list of places for each person you go out with, and how you get about once you're together. Each person has:

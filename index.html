@@ -773,6 +773,7 @@ label.chk{display:flex!important;flex-direction:row}label.chk input{width:auto!i
   </form>
 </dialog>
 
+<script src="seed.js"></script>
 <script>
 const CATS = [
   "Shelter & Rigging","Sleep & Thermal","Clothing","Packs & Storage",
@@ -972,7 +973,7 @@ const KEY="sams-camp-planner-v1";
 const clone=o=>JSON.parse(JSON.stringify(o));
 const WX_DEFAULT={low:5,high:12,rain:0,wind:0,windAvg:5,humid:80,bugs:0,ground:"normal",nights:1,water:2,food:0.7,meals:2,drinks:3,hwb:true,gasLeft:230,kcal:2800,stealth:0};
 let S;
-function freshState(){return {seed:5,ver:2,inv:clone(DEFAULT_INV),classes:clone(DEFAULT_CLASSES),active:"cls_winter",trips:[],calibOn:true,loc:null,welcomed:true};}
+function freshState(){if(window.SAM_SEED){const s=clone(window.SAM_SEED);s.welcomed=true;return s;}return {seed:5,ver:2,inv:clone(DEFAULT_INV),classes:clone(DEFAULT_CLASSES),active:"cls_winter",trips:[],calibOn:true,loc:null,welcomed:true};}
 function emptyState(){const c=newClassObj("My first class");return {seed:5,ver:2,inv:[],classes:[c],active:c.id,trips:[],calibOn:true,loc:null,welcomed:true};}
 function load(){
   let stored=false;
