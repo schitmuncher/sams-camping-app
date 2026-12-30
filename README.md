@@ -165,6 +165,15 @@ It starts with **Orange Peel (Will)** (lift from Shrewsbury or Wellington; 9 day
 
 The code is in `people.js` (loaded after the main script in `index.html`). The people and places are saved on the phone and go into backups.
 
+## 🚆 100 day trips (tick list)
+
+Sam's "100 Realistic Day Trips from Nantwich" guide (data in `trips-data.js`): 68 by train (direct, via Crewe, via Stockport/Manchester, via Shrewsbury) and 32 with Orange Peel from Wellington or Shrewsbury.
+- Tick each one off; the date is saved. Filter by To do / Done / ⭐ Keep list, by route, by mood (half-awake, rainy day, fungi, bivvy recce, big horizons), or search.
+- Each trip has 🚆 Trainline (or National Rail), 📍 Maps, 🔎 search and 🎒 kit.
+- **Wheel and dart:** the Random station wheel has a "100 day trips" source with its own settings (route, journey time, mood, skip ticked, Keep list only). Tick a trip off from the result.
+- **Map:** a "100 day trips" layer on the all-places map, with ✅ for ones you've done; GPX for HiiKER.
+- **Meet-ups:** Will's 32 trips are added to his places once (ones he already has aren't doubled), so they're on his wheel, dart, map and kit lists too.
+
 ## 🗺️ Map of all my places, 🎯 dart and HiiKER
 
 - **Map of all my places** (card on the Trip tab, or 🗺️ on each person's page): mind-map stations, campsites and places, every Meet-ups place and meeting station, saved spots, and GPX walks drawn as lines. Chips turn each layer on or off. Tap a pin for Trainline/National Rail, Google Maps, things to do, 🎒 kit and 🥾 HiiKER.

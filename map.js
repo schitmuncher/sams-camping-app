@@ -34,11 +34,14 @@ function allPins(){ const out=[];
   PP().forEach((p,i)=>{ const c=PCOL[i%PCOL.length];
     p.places.forEach((x,j)=>{ const k=kindOf(x); out.push({lay:"p:"+p.id,src:"pp",p,x,j,name:plain(x.name),group:`${p.emoji||""} ${p.name}${x.hub?" · from "+x.hub:""}`,pc:pcOf(x.name),icon:PK[k][0],color:c}); });
     (p.hubs||[]).forEach(h=>out.push({lay:"p:"+p.id,src:"hub",p,h,name:h.name+" station",group:`${p.emoji||""} Meet ${p.name} here`,crs:h.crs,icon:"🚉",color:c})); });
+  (window.DAY_TRIPS||[]).forEach(t=>{ if(t.n>68&&AMONLY!=="dt") return; const d=window.dtDone&&dtDone(t);
+    out.push({lay:"dt",src:"dt",t,name:dtShort(t),group:`#${t.n} · ${t.how}`,icon:d?"✅":t.n>68?"🍊":"🚆",color:d?"#4f7a3a":t.n>68?"#c2571a":"#3a6b6b"}); });
   (S.spots||[]).forEach(s=>s.lat!=null&&out.push({lay:"spot",src:"spot",s,name:s.name||"Saved spot",group:"Saved spot",ll:[s.lat,s.lon],icon:"📌",color:COL.spot}));
   return out; }
 const stnQ=n=>clean(n).replace(/\bstation\b/i,"").trim()+" railway station";
-const pinQ=pin=>pin.src==="hub"?[stnQ(pin.h.name)]:pin.lay==="stn"?[stnQ(pin.name)]:[pin.name,pin.pc];
-function pinLL(pin){ if(pin.ll) return pin.ll; const s=pin.src==="hub"?stnLL({crs:pin.crs}):pin.lay==="stn"?stnLL(pin.f):null; return s||geoCached(...pinQ(pin)); }
+const pinQ=pin=>pin.src==="dt"?[dtGeoQ(pin.t)]:pin.src==="hub"?[stnQ(pin.h.name)]:pin.lay==="stn"?[stnQ(pin.name)]:[pin.name,pin.pc];
+function pinLL(pin){ if(pin.ll) return pin.ll;
+  if(pin.src==="dt"){ const g=geoCached(...pinQ(pin)); if(g) return g; return pin.t.crs&&(pinKey(pin) in G())?stnLL({crs:pin.t.crs}):null; } const s=pin.src==="hub"?stnLL({crs:pin.crs}):pin.lay==="stn"?stnLL(pin.f):null; return s||geoCached(...pinQ(pin)); }
 function pinFind(pin){ const ll=pinLL(pin); return ll?Promise.resolve(ll):geoFind(...pinQ(pin)); }
 const pinKey=pin=>geoKey(...pinQ(pin));
 
@@ -50,6 +53,8 @@ function pinLinks(pin,ll){ const b=[], A=(h,t,go,c="btn")=>`<a class="${c}" href
   if(pin.src==="mm"){ const f=pin.f; if(f.kind==="station") b.push(f.stn?A(mmTrainline(f),"🚆 Trainline","train","btn pri"):""); b.push(A(mmMaps(f),"📍 Maps","maps")); b.push(A(whThingsURL(f),"🔎 Things to do","things")); }
   else if(pin.src==="pp"){ const hub=pin.p.hubs.find(h=>String(pin.x.hub||"").includes(h.name))||pin.p.hubs[0];
     if(hub) b.push(A(ppHubURL(hub),"🚆 Train to "+esc(hub.name),"train","btn pri")); b.push(A(ppMaps(pin.p,pin.x),"📍 Maps","maps")); b.push(A(ppSearch(pin.x),"🔎 Look it up","things")); b.push(`<button data-am-kit>🎒 Kit</button>`); }
+  else if(pin.src==="dt"){ const t=pin.t; b.push(A(dtTrainURL(t),t.n>68?"🚆 To "+esc(t.hub):"🚆 Train","train","btn pri")); b.push(A(dtMapsURL(t),"📍 Maps","maps"));
+    b.push(`<button data-dt-tick="${t.n}">${dtDone(t)?"✅ Untick":"☐ Tick off"}</button>`); b.push(`<button data-am-kit>🎒 Kit</button>`); }
   else if(pin.src==="hub"){ b.push(A(ppHubURL(pin.h),"🚆 Train","train","btn pri")); if(ll) b.push(A(gmaps(ll),"📍 Maps","maps")); }
   else if(ll) b.push(A(gmaps(ll),"📍 Maps","maps"));
   if(ll) b.push(`<button data-am-hk>🥾 HiiKER</button>`);
@@ -71,13 +76,13 @@ const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/
 
 /* ---------- the map overlay ---------- */
 let AM=null, AMV=null, AMSEL=null, AMFIX=null, AMONLY=null;
-const lays=()=>{ const L=[["stn","🚆 Stations"],["camp","⛺ Campsites"],["place","🥾 Mind-map places"],...PP().map(p=>["p:"+p.id,`${p.emoji||"🙂"} ${p.name}`]),["walks","〰️ Walks"]]; if((S.spots||[]).length) L.push(["spot","📌 Saved spots"]); return L; };
-const layOn=k=>AMONLY?(k===AMONLY||k==="walks"):((S.amLayers||{})[k]!==false);
+const lays=()=>{ const L=[["stn","🚆 Stations"],["camp","⛺ Campsites"],["place","🥾 Mind-map places"],...PP().map(p=>["p:"+p.id,`${p.emoji||"🙂"} ${p.name}`]),["walks","〰️ Walks"]]; if((S.spots||[]).length) L.push(["spot","📌 Saved spots"]); if(window.DAY_TRIPS) L.splice(3,0,["dt","🚆 100 day trips"]); return L; };
+const layOn=k=>AMONLY?(k===AMONLY||(k==="walks"&&AMONLY!=="dt")):((S.amLayers||{})[k]!==false);
 function amPins(){ return allPins().filter(p=>layOn(p.lay)); }
-function amOpen(only){ AMONLY=only?("p:"+only):null; AMSEL=null; AMFIX=null;
+function amOpen(only){ AMONLY=only==="dt"?"dt":only?("p:"+only):null; AMSEL=null; AMFIX=null;
   let d=$("#amDlg"); if(!d){ d=document.createElement("dialog"); d.id="amDlg"; document.body.appendChild(d); }
-  const who=only&&ppGet(only);
-  d.innerHTML=`<div class="am"><div class="sp-top"><b>🗺️ ${who?esc(who.name)+"'s places":"All my places"}</b><button data-am="x" aria-label="Close">✕</button></div>
+  const who=only&&only!=="dt"&&ppGet(only);
+  d.innerHTML=`<div class="am"><div class="sp-top"><b>🗺️ ${only==="dt"?"100 day trips":who?esc(who.name)+"'s places":"All my places"}</b><button data-am="x" aria-label="Close">✕</button></div>
   <div class="am-lays" id="amLays"></div>
   <div class="am-mapw"><div class="am-map" id="amMap"></div><div class="am-fix" id="amFix" hidden>Tap the map where it is <button data-am="fixno">Cancel</button></div></div>
   <div class="small muted am-st" id="amSt" aria-live="polite"></div>
@@ -120,6 +125,7 @@ function amGPX(){ const pins=amPins().map(p=>({p,ll:pinLL(p)})).filter(o=>o.ll);
   const w=pins.map(({p,ll})=>({ll,name:p.name,desc:p.group+(p.x&&p.x.note?" · "+p.x.note:""),sym:p.lay==="stn"||p.src==="hub"?"Train Station":p.icon==="⛺"?"Campground":p.icon==="🌙"?"Campground":"Trail Head"}));
   const tr=layOn("walks")?PP().filter(p=>!AMONLY||"p:"+p.id===AMONLY).flatMap(p=>(p.walks||[]).map(x=>({name:`${x.name}${x.date?" ("+x.date+")":""} with ${p.name}`,tr:x.tr}))):[];
   if(!w.length&&!tr.length) return toast("Nothing pinned yet");
+  if(AMONLY==="dt") return fileOut(gpxOut(w,[],"100 Nantwich day trips"),"hiiker-100-day-trips.gpx");
   const who=AMONLY&&ppGet(AMONLY.slice(2)); fileOut(gpxOut(w,tr,who?`Places with ${who.name}`:"Sam's places"),who?`hiiker-${slug(who.name)}.gpx`:"hiiker-sams-places.gpx"); }
 
 document.addEventListener("click",e=>{
@@ -130,6 +136,8 @@ document.addEventListener("click",e=>{
   const l=e.target.closest("[data-am-lay]"); if(l){ const L=S.amLayers=S.amLayers||{}, k=l.dataset.amLay; L[k]=!layOn(k); save(); amRefresh(); return; }
   const fx=e.target.closest("[data-am-fix]"); if(fx){ AMFIX={k:fx.dataset.amFix,n:fx.dataset.amFixn}; $("#amFix").hidden=false; $("#amMiss").open=false; d.querySelector(".am-mapw").scrollIntoView({block:"nearest"}); return; }
   if(e.target.closest("[data-am-hk]")&&AMV){ const ll=pinLL(AMV); ll&&hkCopy(ll,AMV.name); return; }
+  if(e.target.closest("[data-am-kit]")&&AMV&&AMV.src==="dt"){ d.close(); window.dtKit(AMV.t); return; }
+  if(e.target.closest("[data-dt-tick]")){ setTimeout(()=>{ amRefresh(); AMV&&amShow(allPins().find(p=>p.src==="dt"&&p.t.n===AMV.t?.n)||AMV); }); return; }
   if(e.target.closest("[data-am-kit]")&&AMV&&AMV.src==="pp"){ d.close(); window.ppKitSheet(AMV.p,AMV.j); return; }
   const b=e.target.closest("[data-am]"); if(!b) return; const k=b.dataset.am;
   if(k==="x") d.close(); else if(k==="gpx") amGPX(); else if(k==="fixno"){ AMFIX=null; $("#amFix").hidden=true; } });
@@ -209,7 +217,7 @@ window.amPWRefresh=()=>{ const go=$("#pwGo"); if(isDart("pw")&&go&&!DM.pw?.busy)
 const _card=window.mmCardHTML;
 window.mmCardHTML=function(){ return (_card?_card():"")+`<div class="card mmcard"><div data-open-amap role="button" class="mmcard-h"><div><h2 style="margin:0 0 2px">🗺️ Map of all my places</h2><span class="small muted">Stations, campsites, meet-ups and walks pinned · GPX for HiiKER</span></div><span class="mm-go">›</span></div></div>`; };
 
-Object.assign(window,{amOpen,gpxOut,geoFind,geoKey,allPins,pinLL,dartThrow,dartPool,hkCopy,amGPX});
+Object.assign(window,{geoCached,amOpen,gpxOut,geoFind,geoKey,allPins,pinLL,dartThrow,dartPool,hkCopy,amGPX});
 
 const st=document.createElement("style"); st.textContent=`
 #amDlg{width:100%;max-width:640px;height:100%;max-height:100%;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--text)}#amDlg::backdrop{background:#000a}

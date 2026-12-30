@@ -4,7 +4,7 @@ BASE="http://localhost:8765/"
 results=[]; errs=[]
 def ok(name,cond,info=""):
     results.append((bool(cond),name,info)); 
-def section(n): results.append((None,n,""))
+def section(n): results.append((None,n,"")); print("== "+n,time.strftime("%X"),flush=True)
 d0=datetime.date.today()
 times=[];temps=[];hum=[];pr=[];ws=[];gs=[]
 for day in range(16):
@@ -38,14 +38,17 @@ with sync_playwright() as p:
         q=parse_qs(urlparse(r.request.url).query).get("q",[""])[0]; n=int(_h.md5(q.encode()).hexdigest(),16)
         r.fulfill(json=[] if "nowhere" in q.lower() else [{"lat":str(52.4+(n%1000)/1000),"lon":str(-3.2+((n>>12)%1000)/1000)}],headers={"Access-Control-Allow-Origin":"*"})
     ctx.route("**/nominatim.openstreetmap.org/**",nom_route); ctx.route("**/api.postcodes.io/**",lambda r:r.fulfill(json={"result":{"latitude":52.7,"longitude":-2.9}},headers={"Access-Control-Allow-Origin":"*"}))
-    ctx.add_init_script("window.__amGap=5"); ctx.route("**/hiiker.app/**",lambda r:r.fulfill(body="ok",content_type="text/html"))
+    ctx.add_init_script("window.__amGap=5;window.__noDtMerge=1"); ctx.route("**/hiiker.app/**",lambda r:r.fulfill(body="ok",content_type="text/html"))
     ctx.route("**/seed.js",lambda r:r.fulfill(body="window.SAM_SEED=null;",content_type="text/javascript"))
     pg=ctx.new_page()
     pg.on("pageerror",lambda e:errs.append("pageerror: "+str(e)))
     pg.on("console",lambda m:errs.append("console: "+m.text) if m.type=="error" and "favicon" not in m.text else None)
     pg.on("dialog",lambda d:(errs.append("native dialog: "+d.message),d.accept()))
     tab=lambda v:(pg.evaluate(f"showView('{v}')"),pg.wait_for_timeout(60))
-    E=pg.evaluate
+    def E(*a):
+        if LOG[0]: print("   E:",str(a[0])[:90],flush=True)
+        return pg.evaluate(*a)
+    LOG=[False]
 
     section("First run & welcome")
     pg.goto(BASE); E("localStorage.clear()"); pg.reload()
@@ -273,6 +276,33 @@ with sync_playwright() as p:
     pg.click("#pwGo"); pg.wait_for_function("$('#pwRes').textContent.includes('going to')",timeout=5000)
     ok("person dart lands on one of their places",E("PP().find(p=>p.id==='will').places.some(x=>x.name===PP().find(p=>p.id==='will').wheel.hist[0])"))
     E("S.pwMode='wheel';save();$('#pwDlg').close();closePeople()"); pg.emulate_media(reduced_motion="no-preference")
+    section("100 day trips")
+    tab("home"); ok("day trips card on the trip tab",E("[...document.querySelectorAll('.mmcard')].some(c=>c.innerText.includes('100 day trips'))"))
+    ok("100 trips, numbered 1-100",E("DAY_TRIPS.length===100&&DAY_TRIPS.every((t,i)=>t.n===i+1&&t.name&&t.how)"))
+    ok("every train trip has a real station",E("DAY_TRIPS.filter(t=>t.n<=68).every(t=>/^[A-Z]{3}$/.test(t.crs))"))
+    ok("no home address in the data",not E("/Nightingale|CW5 5XT/.test(JSON.stringify(DAY_TRIPS)+MM_DEFAULT)"))
+    E("delete S.dtTicks;save();openTrips()"); pg.wait_for_timeout(150)
+    ok("tick list starts with Whitchurch and Yorton done",E("document.querySelectorAll('.dt-row').length")==100 and E("document.querySelectorAll('.dt-row.done').length")==2)
+    pg.click("[data-dt-tick='4']"); ok("ticking a trip saves today's date",E("S.dtTicks[4]===todayISO()") and "3 of 100" in E("$('#dtTop').innerText"))
+    pg.click("[data-dt-tick='4']"); ok("tap again to untick",E("!('4' in S.dtTicks)"))
+    pg.click("[data-dt-f=todo]"); ok("To do filter",E("document.querySelectorAll('.dt-row').length")==98)
+    pg.click("[data-dt-m=will]"); ok("With Will filter",E("document.querySelectorAll('.dt-row').length")==32)
+    pg.click("[data-dt-m=all]"); pg.click("[data-dt-p=fungi]"); ok("mood filter (fungi)",E("document.querySelectorAll('.dt-row').length")==7)
+    pg.click("[data-dt-p=fungi]"); pg.click("[data-dt-f=all]"); pg.fill("#dtQ","castle"); ok("search",0<E("document.querySelectorAll('.dt-row').length")<30); pg.fill("#dtQ","")
+    ok("train links: Trainline when known, else National Rail",E("dtTrainURL(DAY_TRIPS[11]).includes('thetrainline')&&dtTrainURL(DAY_TRIPS[16]).includes('nationalrail')&&dtTrainURL(DAY_TRIPS[16]).includes('HFD')"))
+    pg.click("[data-dt=spin]"); pg.wait_for_timeout(400)
+    ok("station wheel gets a 100 day trips source",E("WH().src==='dt'&&!!document.querySelector('#whSrc [data-wh-src=dt].on')"))
+    ok("ticked trips and Will trips stay off the wheel",E("whPool().pool.length")==66,E("whPool().pool.length"))
+    E("(()=>{const s=$('#dtSPart');s.value='direct';s.dispatchEvent(new Event('change',{bubbles:true}))})()"); ok("route setting",E("whPool().pool.every(s=>s.dt.part==='direct')"))
+    pg.click("#whGo"); pg.wait_for_function("$('#whRes').textContent.includes('Day trip')",timeout=8000)
+    pg.click("#whRes [data-dt-tick]"); ok("tick it off from the result",E("Object.keys(S.dtTicks).length")==3)
+    E("$('#whDlg').close();S.wheel.src='mm';save();amOpen('dt')"); pg.wait_for_function("/pinned/.test(($('#amSt')||{}).textContent||'')",timeout=60000)
+    ok("day trips map pins all 100",E("document.querySelectorAll('#amMap .gm-ov g').length")>=100,E("$('#amSt').textContent"))
+    E("$('#amDlg').close()")
+    E("delete S.dtWill;delete S.people;save()"); n0=E("PP().find(p=>p.id==='will').places.length"); E("dtMergeWill()")
+    n1=E("PP().find(p=>p.id==='will').places.length"); ok("Will's trips merge into his places without doubles",n0<n1<n0+32,f"{n0}->{n1}")
+    E("dtMergeWill()"); ok("merge only runs once",E("PP().find(p=>p.id==='will').places.length")==n1)
+    E("delete S.people;delete S.dtWill;delete S.dtTicks;save()")
     section("Sam's hardwired kit")
     import json,re
     sd=json.loads(re.search(r"window.SAM_SEED=(.*);\s*$",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","seed.js"),encoding="utf-8").read(),re.S).group(1))
