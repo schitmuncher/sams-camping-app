@@ -55,6 +55,8 @@ function ppPrompt(p){ const camps=p.places.filter(night), hikes=p.places.filter(
 How we travel: ${PT[p.travel]||p.travel}. ${p.howto||""}
 Where I meet ${p.name}: ${p.hubs.map(h=>h.name).join(", ")||"(not set)"}.
 
+${ppWalksLine(p)}ALREADY LISTED (${p.places.length}), in the tables below — do NOT add these again, even under a slightly different name: ${p.places.map(x=>x.name).join("; ")||"(nothing yet)"}.
+
 Using everything in this notebook (my previous chats with you, my plans, kit, trips and sources), update and expand the list:
 - Keep every place unless my notes say it's wrong or no longer suitable; correct details that are out of date.
 - Add more places that suit how we travel${p.travel==="public"?" (reachable by train, bus, tram or on foot from the meeting station; say which bus or line)":p.travel==="lift"?" (within about an hour's drive of the meeting station)":""}.
@@ -94,7 +96,7 @@ function ppDownload(p){ const txt=ppPrompt(p), fn=`${p.name.replace(/[^\w -]/g,"
   toast("Saved to Downloads. Upload it to your Gemini camping notebook"); }
 
 /* ---------- views ---------- */
-let PCUR=null, PKIND="all", PHUB="all", PSORT="list";
+let PCUR=null, PKIND="all", PHUB="all", PSORT="list", PTAB="places";
 function ppListHTML(){ return `<p class="small muted mm-note">Places to go depending on who you're meeting, and how you'll get about once you're there.</p>
   <div class="mm-list">${PP().map(p=>{ const nh=p.places.filter(x=>!night(x)).length, nc=p.places.filter(night).length;
     return `<div class="mm-row pp-p" data-pp-open="${esc(p.id)}" role="button"><div class="pp-av">${esc(p.emoji||"🙂")}</div><div class="mm-a"><b>${esc(p.name)}${p.real?` <span class="small muted">(${esc(p.real)})</span>`:""}</b><span class="small muted">${esc((PT[p.travel]||"").replace(/^\S+\s/,""))}</span>
@@ -108,18 +110,19 @@ function ppPersonHTML(p){ const hubs=[...new Set(p.places.flatMap(x=>String(x.hu
   <div class="pp-head"><div class="pp-av big">${esc(p.emoji||"🙂")}</div><div><b>${esc(p.name)}${p.real?` <span class="small muted">(${esc(p.real)})</span>`:""}</b><div class="small">${esc(PT[p.travel]||p.travel)}</div></div><button class="mm-more" data-pp-a="editp" aria-label="Edit">✏️</button></div>
   ${p.howto?`<p class="small muted" style="margin:4px 0 8px">${esc(p.howto)}</p>`:""}
   <div class="pp-hubs">${p.hubs.map(h=>`<div class="pp-hub"><a class="btn" href="${esc(ppHubURL(h))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Nantwich → ${esc(h.name)}</a><a class="btn" href="${esc(ppStnMaps(h))}" target="_blank" rel="noopener" data-mm-go="maps" aria-label="${esc(h.name)} station on the map">📍</a></div>`).join("")||`<span class="small muted">No meeting station yet. Tap ✏️ to add one.</span>`}</div>
-  <div class="mm-tools"><label>Show${sel("ppKind",[["all","Everything"],["hike","🥾 Days out"],["night","⛺🌙 All overnights"],["camp","⛺ Campsites"],["wild","🌙 Wild camps"]],PKIND)}</label>${hubs.length>1?`<label>Hub${sel("ppHub",[["all","Any"],...hubs.map(h=>[h,h])],PHUB)}</label>`:""}<label>Sort${sel("ppSort",[["list","As listed"],["near",p.travel==="lift"?"Shortest drive":"Quickest"],["cheap","Cheapest stay"]],PSORT)}</label></div>
+  <div class="mm-tabs pp-tabs"><button data-pp-tab="places" class="${PTAB==="places"?"on":""}">📍 Places <small>${p.places.length}</small></button><button data-pp-tab="walks" class="${PTAB==="walks"?"on":""}">🥾 Walks together <small>${(p.walks||[]).length}</small></button></div>
+  ${PTAB==="walks"?ppWalksHTML(p):`<div class="mm-tools"><label>Show${sel("ppKind",[["all","Everything"],["hike","🥾 Days out"],["night","⛺🌙 All overnights"],["camp","⛺ Campsites"],["wild","🌙 Wild camps"]],PKIND)}</label>${hubs.length>1?`<label>Hub${sel("ppHub",[["all","Any"],...hubs.map(h=>[h,h])],PHUB)}</label>`:""}<label>Sort${sel("ppSort",[["list","As listed"],["near",p.travel==="lift"?"Shortest drive":"Quickest"],["cheap","Cheapest stay"]],PSORT)}</label></div>
   <div class="mm-list">${L.map(x=>{ const k=kindOf(x);
     return `<div class="mm-row"><a class="mm-a" href="${esc(ppMaps(p,x))}" target="_blank" rel="noopener" data-mm-go="maps"><b>${PK[k][0]} ${esc(x.name)}</b>
       <span class="mmchips">${x.hub?`<span class="mmchip">🚉 ${esc(x.hub)}</span>`:""}${x.time?`<span class="mmchip t">${p.travel==="lift"?"🚗":"⏱"} ${esc(x.time)}</span>`:""}${x.price?`<span class="mmchip ${/£\s*0\b/.test(x.price)?"ok":"p"}">${/£\s*0\b/.test(x.price)?"Free":esc(x.price)+"/night"}</span>`:""}</span>
       ${x.note?`<span class="small muted mm-det">${esc(x.note)}</span>`:""}</a>
       <div class="mm-btns"><a class="btn" href="${esc(ppMaps(p,x))}" target="_blank" rel="noopener" data-mm-go="maps">📍</a><a class="btn" href="${esc(ppSearch(x))}" target="_blank" rel="noopener" data-mm-go="things">🔎</a><button data-pp-kit="${x.i}" aria-label="Kit to take">🎒</button><button data-pp-ed="${x.i}" aria-label="More">⋯</button></div></div>`; }).join("")||`<p class="small muted">${p.places.length?"Nothing matches.":`No places for ${esc(p.name)} yet. Tap ⬇️ below and let Gemini fill the list, or add your own.`}</p>`}</div>
-  <button class="tog" data-pp-a="addpl" style="margin-top:10px;width:100%">➕ Add a place</button>`; }
+  <button class="tog" data-pp-a="addpl" style="margin-top:10px;width:100%">➕ Add a place</button>`}`; }
 function ppRender(){ const ov=$("#ppOv"); if(!ov||ov.hidden) return; const p=PCUR&&ppGet(PCUR);
-  $("#ppBody").innerHTML=p?ppPersonHTML(p):ppListHTML(); $("#ppFoot").hidden=!p;
+  $("#ppBody").innerHTML=p?ppPersonHTML(p):ppListHTML(); $("#ppFoot").hidden=!p||PTAB==="walks";
   $("#ppTitle").textContent=p?`${p.emoji||""} With ${p.name}`:"👥 Meet-ups"; }
 function openPeople(id){ let ov=$("#ppOv"); if(!ov){ ov=document.createElement("div"); ov.id="ppOv"; document.body.appendChild(ov); }
-  PCUR=id||null; PKIND="all"; PHUB="all"; PSORT="list";
+  PCUR=id||null; PTAB="places"; PKIND="all"; PHUB="all"; PSORT="list";
   ov.innerHTML=`<div class="sp-top"><b id="ppTitle">👥 Meet-ups</b><button data-pp-a="x" aria-label="Close">✕</button></div><div id="ppBody" class="mm-body" style="padding-top:8px"></div>
   <div class="mm-foot" id="ppFoot"><div class="mm-acts"><button class="pri" data-pp-a="dl">⬇️ For Gemini (.txt)</button><button data-pp-a="imp">📂 Load Gemini's reply</button></div></div>`;
   ov.hidden=false; document.body.classList.add("sp-on"); ppRender(); }
@@ -159,12 +162,12 @@ function ppEditPlace(p,i){ const isNew=i==null, x=isNew?{kind:"hike",name:"",hub
 function ppImport(p){ ppDlg(`<b>Load Gemini's reply for ${esc(p.name)}</b><p class="small muted">Load the .txt file Gemini made, or paste its reply. The app reads the two tables and ignores everything else.</p>
   <label class="btn mmfile">📂 Choose file<input type="file" id="piF" accept=".txt,.md,text/plain,text/markdown" hidden></label>
   <textarea id="piT" rows="8" placeholder="…or paste here"></textarea><div class="small muted" id="piP"></div>
-  <label class="chk"><input type="checkbox" id="piR" checked> Replace ${esc(p.name)}'s list (untick to only add new places)</label>
+  <label class="chk"><input type="checkbox" id="piR" checked> Replace ${esc(p.name)}'s list (untick to merge: same names get updated, new ones added)</label>
   <div class="mm-sh-b"><button class="pri" data-pi="save">Save</button><button data-pi="x">Cancel</button></div>`,
   (e,d)=>{ const b=e.target.closest("[data-pi]"); if(!b) return; if(b.dataset.pi==="x") return d.close();
     const L=ppParse($("#piT").value); if(!L.length){ toast("Couldn't find the tables in that"); return; }
     const old=JSON.stringify(p.places);
-    if($("#piR").checked) p.places=L; else L.forEach(x=>{ if(!p.places.some(y=>y.name.toLowerCase()===x.name.toLowerCase())) p.places.push(x); });
+    if($("#piR").checked) p.places=L; else p.places=ppMerge(p.places,L);
     save(); d.close(); ppRender(); toast(`${p.name}: ${p.places.length} places`,()=>{ p.places=JSON.parse(old); save(); ppRender(); }); });
   const prev=()=>{ const L=ppParse($("#piT").value); $("#piP").textContent=L.length?`Reads as ${L.filter(x=>!night(x)).length} days out and ${L.filter(night).length} overnights.`:""; };
   $("#piT").oninput=prev; $("#piF").onchange=e=>{ const f=e.target.files[0]; if(f) f.text().then(t=>{ $("#piT").value=t; prev(); }); }; }
@@ -172,14 +175,16 @@ function ppImport(p){ ppDlg(`<b>Load Gemini's reply for ${esc(p.name)}</b><p cla
 document.addEventListener("click",e=>{ if(e.target.closest("[data-open-people-ai]")){ openPeople(); ppAI(); return; } const op=e.target.closest("[data-open-people]"); if(op){ e.preventDefault(); openPeople(op.dataset.openPeople||null); return; }
   const ov=$("#ppOv"); if(!ov||ov.hidden||!ov.contains(e.target)) return;
   if(e.target.closest("[data-mm-go]")) return; // links open themselves (index.html shows the toast)
-  const o=e.target.closest("[data-pp-open]"); if(o){ PCUR=o.dataset.ppOpen; PKIND="all"; PHUB="all"; PSORT="list"; ppRender(); $("#ppBody").scrollTop=0; return; }
+  const o=e.target.closest("[data-pp-open]"); if(o){ PCUR=o.dataset.ppOpen; PTAB="places"; PKIND="all"; PHUB="all"; PSORT="list"; ppRender(); $("#ppBody").scrollTop=0; return; }
+  const tb=e.target.closest("[data-pp-tab]"); if(tb){ PTAB=tb.dataset.ppTab; ppRender(); return; }
+  const gx=e.target.closest("[data-gx-ed]"); if(gx){ gpxEdit(ppGet(PCUR),gx.dataset.gxEd); return; }
   const kt=e.target.closest("[data-pp-kit]"); if(kt){ ppKitSheet(ppGet(PCUR),+kt.dataset.ppKit); return; }
   const ed=e.target.closest("[data-pp-ed]"); if(ed){ ppEditPlace(ppGet(PCUR),+ed.dataset.ppEd); return; }
   const a=e.target.closest("[data-pp-a]"); if(!a) return; const k=a.dataset.ppA, p=PCUR&&ppGet(PCUR);
   if(k==="x") closePeople(); else if(k==="back"){ PCUR=null; ppRender(); } else if(k==="addp") ppEditPerson(null); else if(k==="ai") ppAI();
   else if(k==="editp"&&p) ppEditPerson(p); else if(k==="addpl"&&p) ppEditPlace(p,null);
   else if(k==="dl"&&p) ppDownload(p); else if(k==="imp"&&p) ppImport(p); });
-document.addEventListener("change",e=>{ const m={ppKind:v=>PKIND=v,ppHub:v=>PHUB=v,ppSort:v=>PSORT=v}[e.target.id]; if(m){ m(e.target.value); ppRender(); } });
+document.addEventListener("change",e=>{ if(e.target.id==="gxF"&&e.target.files.length){ gpxAdd(ppGet(PCUR),e.target.files); return; } const m={ppKind:v=>PKIND=v,ppHub:v=>PHUB=v,ppSort:v=>PSORT=v}[e.target.id]; if(m){ m(e.target.value); ppRender(); } });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#ppOv")&&!$("#ppOv").hidden&&!document.querySelector("dialog[open]")) closePeople(); });
 
 /* ---------- kit suggestions for a day out, campsite or wild camp ---------- */
@@ -273,32 +278,118 @@ async function ppAddPeople(list){ let gb=[]; try{ gb=await whLoadGB(); }catch(e)
   const old=JSON.stringify(PP()), names=[];
   list.forEach(n=>{ const hubs=n.meet.map(m=>{ const s=gb.find(x=>x.name.toLowerCase()===m.toLowerCase())||gb.find(x=>x.name.toLowerCase().startsWith(m.toLowerCase())); return {name:m,crs:s?s.crs:""}; });
     const ex=PP().find(p=>p.name.toLowerCase()===n.name.toLowerCase());
-    if(ex) Object.assign(ex,{real:n.real||ex.real,emoji:n.emoji,travel:n.travel,hubs:hubs.length?hubs:ex.hubs,howto:n.howto||ex.howto,places:n.places.length?n.places:ex.places});
+    if(ex) Object.assign(ex,{real:n.real||ex.real,emoji:n.emoji,travel:n.travel,hubs:hubs.length?hubs:ex.hubs,howto:n.howto||ex.howto,places:ppMerge(ex.places,n.places)});
     else PP().push({id:pid(),name:n.name,real:n.real,emoji:n.emoji,travel:n.travel,hubs,howto:n.howto,places:n.places});
     names.push(n.name); });
   save(); return {names,undo:()=>{ S.people=JSON.parse(old); save(); ppRender(); }}; }
 function ppAI(){ ppDlg(`<b>🤖 Add someone with AI</b>
-  <p class="small muted" style="margin:0">1. Give this prompt to Gemini (or any AI). It asks you a few questions about the person, finds places that suit how you'll travel, and makes a file. 2. Load that file here and they're added with all their places.</p>
+  <label class="small">Who for?<select id="paW"><option value="">➕ Someone new</option>${PP().map(o=>`<option value="${esc(o.id)}"${o.id===PCUR?" selected":""}>${esc(o.emoji||"")} ${esc(o.name)}: update (${o.places.length} places listed)</option>`).join("")}</select></label>
+  <p class="small muted" style="margin:0">1. Give this prompt to Gemini (or any AI). For someone already here, the prompt includes everything they have, so the AI only adds new places. It asks you a few questions about the person, finds places that suit how you'll travel, and makes a file. 2. Load that file here and they're added with all their places.</p>
   <div class="mm-sh-b"><button class="pri" data-pa="dl">⬇️ Download prompt (.txt)</button><button data-pa="copy">📋 Copy prompt</button></div>
   <label class="btn mmfile">📂 Load the AI's file<input type="file" id="paF" accept=".txt,.md,text/plain,text/markdown" hidden></label>
   <textarea id="paT" rows="6" placeholder="…or paste the AI's reply here"></textarea><div class="small muted" id="paP"></div>
   <div class="mm-sh-b"><button class="pri" data-pa="add">Add them</button><button data-pa="x">Cancel</button></div>`,
   async (e,d)=>{ const b=e.target.closest("[data-pa]"); if(!b) return; const k=b.dataset.pa;
     if(k==="x") return d.close();
-    if(k==="copy") return mmCopyOld(PA_PROMPT,()=>toast("Prompt copied"));
-    if(k==="dl"){ const url=URL.createObjectURL(new Blob([PA_PROMPT],{type:"text/plain;charset=utf-8"})), a=document.createElement("a"); a.href=url; a.download="add-a-meetup-person-prompt.txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); toast("Saved to Downloads"); return; }
+    const who=ppGet($("#paW").value), PR=ppAIPrompt(who);
+    if(k==="copy") return mmCopyOld(PR,()=>toast("Prompt copied"));
+    if(k==="dl"){ const url=URL.createObjectURL(new Blob([PR],{type:"text/plain;charset=utf-8"})), a=document.createElement("a"); a.href=url; a.download=who?`update-${who.name.replace(/[^\w-]+/g,"-").toLowerCase()}-prompt.txt`:"add-a-meetup-person-prompt.txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); toast("Saved to Downloads"); return; }
     if(k==="add"){ const L=ppParsePeople($("#paT").value); if(!L.length){ toast('Couldn\'t find a "# Person" section in that'); return; }
       const r=await ppAddPeople(L); d.close(); PCUR=L.length===1?(PP().find(p=>p.name===L[0].name)||{}).id||null:null; ppRender();
-      toast(`Added ${r.names.join(", ")}`,r.undo); } });
+      toast(`Saved ${r.names.join(", ")}`,r.undo); } });
   const prev=()=>{ const L=ppParsePeople($("#paT").value); $("#paP").textContent=L.length?L.map(n=>`${n.emoji} ${n.name}: ${PT[n.travel].replace(/^\S+\s/,"")}, meet at ${n.meet.join(", ")||"?"}, ${n.places.length} places`).join(" · "):""; };
   $("#paT").oninput=prev; $("#paF").onchange=e=>{ const f=e.target.files[0]; if(f) f.text().then(t=>{ $("#paT").value=t; prev(); }); }; }
+
+/* ---------- existing person -> prompt that knows what's already listed ---------- */
+const ppRow=a=>"| "+a.map(v=>String(v||"").replace(/\|/g,"/")).join(" | ")+" |";
+function ppFileFor(p){ const hikes=p.places.filter(x=>!night(x)), camps=p.places.filter(night);
+  return `# Person
+Name: ${p.name}
+Real name: ${p.real||""}
+Emoji: ${p.emoji||""}
+Travel: ${p.travel}
+Meet at: ${p.hubs.map(h=>h.name).join(", ")}
+Notes: ${(p.howto||"").replace(/\n/g," ")}
+
+## Day Out
+| Location | Best Hub | Getting There | Vibe & Highlights |
+|---|---|---|---|
+${hikes.map(x=>ppRow([x.name,x.hub,x.time,x.note])).join("\n")}
+
+## Overnight
+| Site / Area | Best Hub | Price / Night | Why It Works |
+|---|---|---|---|
+${camps.map(x=>ppRow([x.name,x.hub,x.price||(x.kind==="wild"?"£0 (wild camp)":""),x.note])).join("\n")}`; }
+function ppWalksLine(p){ const W=p.walks||[]; if(!W.length) return "";
+  return `\nWalks we've already done together (from my GPS tracks): ${W.map(w=>`${w.name}${w.date?` (${w.date})`:""}: ${w.km.toFixed(1)} km, ${Math.round(w.up)} m up`).join("; ")}.\n`; }
+function ppAIPrompt(p){ if(!p) return PA_PROMPT;
+  return `I'm updating ${p.name}${p.real?` (${p.real})`:""} in the Meet-ups list of my camping app. It keeps places to go with each person I meet up with, and how we get about once we're together. I live in Nantwich (Cheshire, CW5), travel by train, and have a 26-30 Railcard.
+
+Here is everything the app already has for ${p.name}, in the app's file format:
+
+${ppFileFor(p)}
+${ppWalksLine(p)}
+ALREADY LISTED (${p.places.length}) — do NOT add these again, even under a slightly different name: ${p.places.map(x=>x.name).join("; ")||"(nothing yet)"}.
+
+1. If anything about how we travel or where we meet looks missing or out of date, ask me about it first, one question at a time. Use my previous chats or notes if you have them.
+2. Then add NEW real places that suit how we travel and aren't in the list above (aim for 5-10 more). For a lift, keep to about an hour's drive from the meeting station; for public transport, say which train, bus or tram and how long. Correct any existing entry that's wrong. Don't invent places or prices.
+3. Give me the WHOLE updated person (everything above plus your additions and fixes, same Name so my app updates them) as a DOWNLOADABLE .txt FILE called "${p.name.replace(/[^\w -]/g,"")}_meetup.txt", not as text in the chat. If you really can't create a file, put it in ONE code block. Keep exactly this format. "Travel" must be lift, public or walk; free wild-camp spots get "£0 (wild camp)" as the price.
+
+After the file, list what you added or changed.`; }
+const ppKey=s=>String(s).toLowerCase().replace(/\s*\([^)]*\)/g,"").replace(/^the\s+/,"").replace(/[^a-z0-9]+/g," ").trim();
+function ppMerge(old,add){ const out=old.map(x=>({...x})); add.forEach(n=>{ const i=out.findIndex(x=>ppKey(x.name)===ppKey(n.name)); if(i>=0) out[i]={...out[i],...Object.fromEntries(Object.entries(n).filter(([k,v])=>v))}; else out.push(n); }); return out; }
+
+/* ---------- GPX walks done together ---------- */
+function gpxParse(text,fname){ const doc=new DOMParser().parseFromString(text,"application/xml"); if(doc.querySelector("parsererror")) throw new Error("not a GPX file");
+  let pts=[...doc.getElementsByTagName("trkpt")]; if(!pts.length) pts=[...doc.getElementsByTagName("rtept")]; if(pts.length<2) throw new Error("no track in this file");
+  const P=pts.map(n=>{ const e=n.getElementsByTagName("ele")[0], t=n.getElementsByTagName("time")[0]; return [+n.getAttribute("lat"),+n.getAttribute("lon"),e?+e.textContent:null,t?Date.parse(t.textContent):null]; }).filter(p=>isFinite(p[0])&&isFinite(p[1]));
+  const R=6371e3,r=Math.PI/180, d=(a,b)=>{ const dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,h=Math.sin(dp/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+  let m=0; const cum=[0]; for(let i=1;i<P.length;i++){ m+=d(P[i-1],P[i]); cum.push(m); }
+  const E=P.map(p=>p[2]).filter(v=>v!=null&&isFinite(v)); let up=0,down=0,hi=null,lo=null;
+  if(E.length>1){ const sm=E.map((_,i)=>{ const w=E.slice(Math.max(0,i-2),i+3); return w.reduce((a,b)=>a+b,0)/w.length; }); /* smooth GPS noise */
+    let ref=sm[0]; sm.forEach(v=>{ if(v>ref+3){ up+=v-ref; ref=v; } else if(v<ref-3){ down+=ref-v; ref=v; } }); hi=Math.max(...E); lo=Math.min(...E); }
+  const T=P.map(p=>p[3]).filter(Boolean), dur=T.length>1?(T[T.length-1]-T[0])/60000:null;
+  const nm=(doc.querySelector("trk > name")||doc.querySelector("metadata > name")||doc.querySelector("rte > name")||{}).textContent;
+  const mt=(doc.querySelector("metadata > time")||{}).textContent, t0=T[0]||(mt?Date.parse(mt):null);
+  const step=Math.max(1,Math.ceil(P.length/160)), tr=[]; for(let i=0;i<P.length;i+=step) tr.push([+P[i][0].toFixed(5),+P[i][1].toFixed(5),P[i][2]==null?null:Math.round(P[i][2]),Math.round(cum[i])]);
+  const L=P[P.length-1]; tr.push([+L[0].toFixed(5),+L[1].toFixed(5),L[2]==null?null:Math.round(L[2]),Math.round(m)]);
+  return {id:pid(),name:(nm||fname.replace(/\.gpx$/i,"")).trim().slice(0,80),date:t0?new Date(t0).toISOString().slice(0,10):"",km:m/1000,up,down,hi,lo,dur,tr,added:Date.now()}; }
+const mi=km=>(km*0.621371).toFixed(1);
+const hm=m=>m==null?"":m>=60?`${Math.floor(m/60)}h ${String(Math.round(m%60)).padStart(2,"0")}m`:`${Math.round(m)} min`;
+function gpxSVG(w){ const tr=w.tr, la=tr.map(p=>p[0]), lo=tr.map(p=>p[1]), cx=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180);
+  const x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la), sx=(x1-x0)*cx||1e-6, sy=(y1-y0)||1e-6, k=Math.min(80/sx,80/sy);
+  const route=tr.map(p=>`${(10+(p[1]-x0)*cx*k+(80-sx*k)/2).toFixed(1)},${(90-(p[0]-y0)*k-(80-sy*k)/2).toFixed(1)}`).join(" ");
+  const ev=tr.filter(p=>p[2]!=null), D=tr[tr.length-1][3]||1, e0=Math.min(...ev.map(p=>p[2])), e1=Math.max(...ev.map(p=>p[2])), eh=Math.max(e1-e0,20);
+  const prof=ev.length>1?ev.map(p=>`${(p[3]/D*200).toFixed(1)},${(56-(p[2]-e0)/eh*50).toFixed(1)}`).join(" "):"";
+  return `<div class="gx-svg"><svg viewBox="0 0 100 100" class="gx-route" aria-label="Route shape"><polyline points="${route}" fill="none" stroke="#9fd36b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${route.split(" ")[0].split(",")[0]}" cy="${route.split(" ")[0].split(",")[1]}" r="3.2" fill="#f2c14e"/></svg>
+  ${prof?`<svg viewBox="0 0 200 60" preserveAspectRatio="none" class="gx-prof" aria-label="Height profile"><polygon points="0,60 ${prof} 200,60" fill="#3f6585aa"/><polyline points="${prof}" fill="none" stroke="#8ec5ff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`:""}</div>`; }
+function ppWalksHTML(p){ const W=(p.walks||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")), tot=W.reduce((a,w)=>({km:a.km+w.km,up:a.up+w.up,dur:a.dur+(w.dur||0)}),{km:0,up:0,dur:0});
+  const hi=W.filter(w=>w.hi!=null).sort((a,b)=>b.hi-a.hi)[0], far=W.slice().sort((a,b)=>b.km-a.km)[0];
+  return `${W.length?`<div class="gx-tot"><div><b>${W.length}</b><span>walk${W.length===1?"":"s"}</span></div><div><b>${tot.km.toFixed(1)}</b><span>km (${mi(tot.km)} mi)</span></div><div><b>${Math.round(tot.up).toLocaleString("en-GB")}</b><span>m climbed</span></div>${hi?`<div><b>${Math.round(hi.hi)}</b><span>m highest</span></div>`:""}</div>
+  <div class="small muted" style="margin:4px 0 8px">${far?`Longest: ${esc(far.name)}, ${far.km.toFixed(1)} km.`:""}${hi?` Highest: ${esc(hi.name)} at ${Math.round(hi.hi)} m.`:""}${tot.dur?` About ${hm(tot.dur)} on your feet together.`:""}${tot.up>0?` That's ${tot.up>=1085?(tot.up/1085).toFixed(1)+"× the height of":Math.round(tot.up/1085*100)+"% of the height of"} Snowdon (1,085 m).`:""}</div>`:`<p class="small muted">Load GPX files of walks you've done with ${esc(p.name)} (from Strava, Komoot, OS Maps, AllTrails, Garmin, your phone's tracker…) to see how far and how high you've walked together.</p>`}
+  <label class="btn mmfile pri" style="width:100%;box-sizing:border-box">📂 Add GPX files<input type="file" id="gxF" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden></label>
+  <div class="mm-list" style="margin-top:8px">${W.map(w=>`<div class="mm-row gx-row"><div class="mm-a"><b>🥾 ${esc(w.name)}</b><span class="small muted">${w.date?new Date(w.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"No date in file"}</span>
+    <span class="mmchips"><span class="mmchip t">${w.km.toFixed(1)} km · ${mi(w.km)} mi</span><span class="mmchip ok">↑ ${Math.round(w.up)} m</span>${w.hi!=null?`<span class="mmchip">▲ ${Math.round(w.hi)} m top</span>`:""}${w.dur?`<span class="mmchip">⏱ ${hm(w.dur)}</span>`:""}</span>${gpxSVG(w)}</div>
+    <div class="mm-btns"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${w.tr[0][0]},${w.tr[0][1]}" target="_blank" rel="noopener" data-mm-go="maps" aria-label="Start on the map">📍</a><button data-gx-ed="${esc(w.id)}" aria-label="More">⋯</button></div></div>`).join("")}</div>`; }
+function gpxAdd(p,files){ const add=[], bad=[]; return Promise.all([...files].map(f=>f.size>15e6?(bad.push(f.name),null):f.text().then(t=>{ try{ add.push(gpxParse(t,f.name)); }catch(e){ bad.push(f.name+" ("+e.message+")"); } }))).then(()=>{
+    p.walks=p.walks||[]; const dup=add.filter(w=>p.walks.some(o=>o.date===w.date&&Math.abs(o.km-w.km)<0.05)); const fresh=add.filter(w=>!dup.includes(w));
+    p.walks.push(...fresh); save(); ppRender();
+    toast(`${fresh.length?`Added ${fresh.length} walk${fresh.length===1?"":"s"}`:"No new walks"}${dup.length?` · ${dup.length} already there`:""}${bad.length?` · couldn't read ${bad.join(", ")}`:""}`,fresh.length?()=>{ p.walks=p.walks.filter(w=>!fresh.includes(w)); save(); ppRender(); }:null); }); }
+function gpxEdit(p,id){ const w=(p.walks||[]).find(x=>x.id===id); if(!w) return;
+  ppDlg(`<b>Walk</b><label class="small">Name<input id="gxN" value="${esc(w.name)}"></label><label class="small">Date<input type="date" id="gxD" value="${esc(w.date)}"></label>
+  <label class="small">Move to<select id="gxP">${PP().map(o=>`<option value="${esc(o.id)}"${o===p?" selected":""}>${esc(o.emoji||"")} ${esc(o.name)}</option>`).join("")}</select></label>
+  <div class="mm-sh-b"><button class="pri" data-gx="save">Save</button><button data-gx="del">🗑️ Delete</button><button data-gx="x">Cancel</button></div>`,
+  (e,d)=>{ const b=e.target.closest("[data-gx]"); if(!b) return; const k=b.dataset.gx; if(k==="x") return d.close();
+    if(k==="del"){ const i=p.walks.indexOf(w); p.walks.splice(i,1); save(); d.close(); ppRender(); toast("Walk deleted",()=>{ p.walks.splice(i,0,w); save(); ppRender(); }); return; }
+    w.name=$("#gxN").value.trim()||w.name; w.date=$("#gxD").value; const to=ppGet($("#gxP").value);
+    if(to&&to!==p){ p.walks.splice(p.walks.indexOf(w),1); (to.walks=to.walks||[]).push(w); } save(); d.close(); ppRender(); toast(to&&to!==p?`Moved to ${to.name}`:"Saved"); }); }
 
 /* Trip-tab card, shown under the mind map card */
 const _mmCard=window.mmCardHTML;
 window.mmCardHTML=function(){ const ppl=PP();
   return (_mmCard?_mmCard():"")+`<div class="card mmcard"><div data-open-people role="button" class="mmcard-h"><div><h2 style="margin:0 0 2px">👥 Meet-ups</h2><span class="small muted">Places to go depending on who you're seeing</span></div><span class="mm-go">›</span></div>
-  <div class="mmcard-q">${ppl.map(p=>`<button data-open-people="${esc(p.id)}">${esc(p.emoji||"🙂")} ${esc(p.name)} <small>${p.places.length}</small></button>`).join("")}<button data-open-people-ai>➕ Add</button></div></div>`; };
-Object.assign(window,{openPeople,closePeople,ppParse,ppPrompt,PP,PP_DEFAULT,ppKit,ppLoadout,ppParsePeople,ppAddPeople,PA_PROMPT,kindOf});
+  <div class="mmcard-q">${ppl.map(p=>`<button data-open-people="${esc(p.id)}">${esc(p.emoji||"🙂")} ${esc(p.name)} <small>${p.places.length}${(p.walks||[]).length?` · ${(p.walks||[]).reduce((a,w)=>a+w.km,0).toFixed(0)} km`:""}</small></button>`).join("")}<button data-open-people-ai>➕ Add</button></div></div>`; };
+Object.assign(window,{gpxParse,ppAIPrompt,ppMerge,ppFileFor,openPeople,closePeople,ppParse,ppPrompt,PP,PP_DEFAULT,ppKit,ppLoadout,ppParsePeople,ppAddPeople,PA_PROMPT,kindOf});
 
 const st=document.createElement("style"); st.textContent=`
 #ppOv{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column}#ppOv[hidden]{display:none}#ppFoot[hidden]{display:none}
@@ -308,6 +399,9 @@ const st=document.createElement("style"); st.textContent=`
 .pp-hub{display:flex;gap:6px;flex:1 1 100%}.pp-hub .btn:first-child{flex:1}.pp-hub .btn:last-child{flex:0 0 52px;padding-left:0;padding-right:0}
 .pp-kt button{font-size:12.5px;padding:7px 4px}.pp-lo{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#24384a;border:1px solid #3f6585}.pp-lo>div{flex:1}
 .pp-kit{display:flex;flex-direction:column;gap:5px;max-height:44vh;overflow:auto}.pp-kit>div{padding:6px 9px;border-radius:10px;background:#24352b;border:1px solid #35503f}.pp-kit>div.miss{background:#3a2e22;border-color:#7a5a32}
+.pp-tabs{padding:6px 0 8px!important}
+.gx-tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}.gx-tot>div{background:#24352b;border:1px solid #35503f;border-radius:12px;padding:8px 6px;text-align:center}.gx-tot b{display:block;font-size:20px}.gx-tot span{font-size:11px;color:var(--muted)}
+.gx-row .mm-a{flex-direction:column;align-items:stretch}.gx-svg{display:flex;gap:8px;align-items:center;margin-top:6px}.gx-route{flex:none;width:64px;height:64px;background:#0e1611;border-radius:10px}.gx-prof{flex:1;height:52px;background:#0e1611;border-radius:10px}
 #ppDlg .mm-sh{max-height:88vh;overflow:auto}
 #ppDlg{width:calc(100% - 20px);max-width:520px;padding:0;border-radius:16px}#ppDlg::backdrop{background:#0008}#ppDlg textarea,#ppDlg input:not([type=checkbox]),#ppDlg select{width:100%;box-sizing:border-box}`;
 document.head.appendChild(st);
