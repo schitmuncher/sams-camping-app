@@ -114,8 +114,8 @@ function ppPersonHTML(p){ const hubs=[...new Set(p.places.flatMap(x=>String(x.hu
   ${PTAB==="walks"?ppWalksHTML(p):`<div class="mm-tools"><label>Show${sel("ppKind",[["all","Everything"],["hike","🥾 Days out"],["night","⛺🌙 All overnights"],["camp","⛺ Campsites"],["wild","🌙 Wild camps"]],PKIND)}</label>${hubs.length>1?`<label>Hub${sel("ppHub",[["all","Any"],...hubs.map(h=>[h,h])],PHUB)}</label>`:""}<label>Sort${sel("ppSort",[["list","As listed"],["near",p.travel==="lift"?"Shortest drive":"Quickest"],["cheap","Cheapest stay"]],PSORT)}</label></div>
   <div class="mm-list">${L.map(x=>{ const k=kindOf(x);
     return `<div class="mm-row"><a class="mm-a" href="${esc(ppMaps(p,x))}" target="_blank" rel="noopener" data-mm-go="maps"><b>${PK[k][0]} ${esc(x.name)}</b>
-      <span class="mmchips">${x.hub?`<span class="mmchip">🚉 ${esc(x.hub)}</span>`:""}${x.time?`<span class="mmchip t">${p.travel==="lift"?"🚗":"⏱"} ${esc(x.time)}</span>`:""}${x.price?`<span class="mmchip ${/£\s*0\b/.test(x.price)?"ok":"p"}">${/£\s*0\b/.test(x.price)?"Free":esc(x.price)+"/night"}</span>`:""}</span>
-      ${x.note?`<span class="small muted mm-det">${esc(x.note)}</span>`:""}</a>
+      <span class="mmchips">${x.hub?`<span class="mmchip">🚉 ${esc(x.hub)}</span>`:""}${x.time&&x.time.length<=24?`<span class="mmchip t">${p.travel==="lift"?"🚗":"⏱"} ${esc(x.time)}</span>`:""}${x.price?`<span class="mmchip ${/£\s*0\b/.test(x.price)?"ok":"p"}">${/£\s*0\b/.test(x.price)?"Free":esc(x.price)+(/\/|night|person|pitch/i.test(x.price)?"":"/night")}</span>`:""}</span>
+      ${x.time&&x.time.length>24?`<span class="pp-get">${p.travel==="lift"?"🚗":"🚆"} ${esc(x.time)}</span>`:""}${x.note?`<span class="small muted mm-det">${esc(x.note)}</span>`:""}</a>
       <div class="mm-btns"><a class="btn" href="${esc(ppMaps(p,x))}" target="_blank" rel="noopener" data-mm-go="maps">📍</a><a class="btn" href="${esc(ppSearch(x))}" target="_blank" rel="noopener" data-mm-go="things">🔎</a><button data-pp-kit="${x.i}" aria-label="Kit to take">🎒</button><button data-pp-ed="${x.i}" aria-label="More">⋯</button></div></div>`; }).join("")||`<p class="small muted">${p.places.length?"Nothing matches.":`No places for ${esc(p.name)} yet. Tap ⬇️ below and let Gemini fill the list, or add your own.`}</p>`}</div>
   <button class="tog" data-pp-a="addpl" style="margin-top:10px;width:100%">➕ Add a place</button>`}`; }
 function ppRender(){ const ov=$("#ppOv"); if(!ov||ov.hidden) return; const p=PCUR&&ppGet(PCUR);
@@ -392,6 +392,14 @@ window.mmCardHTML=function(){ const ppl=PP();
 Object.assign(window,{gpxParse,ppAIPrompt,ppMerge,ppFileFor,openPeople,closePeople,ppParse,ppPrompt,PP,PP_DEFAULT,ppKit,ppLoadout,ppParsePeople,ppAddPeople,PA_PROMPT,kindOf});
 
 const st=document.createElement("style"); st.textContent=`
+#ppOv .mm-row:not(.pp-p){flex-direction:column;align-items:stretch;gap:8px}
+#ppOv .mm-row .mm-a{min-width:0;width:100%;box-sizing:border-box}
+#ppOv .mm-row .mm-a b{overflow-wrap:anywhere}
+#ppOv .mmchips{min-width:0}#ppOv .mmchip{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+#ppOv .mm-det{overflow-wrap:anywhere}
+#ppOv .pp-get{display:block;font-size:13px;line-height:1.35;margin-top:2px;padding:6px 9px;border-radius:10px;background:#24384a;border:1px solid #3f6585;overflow-wrap:anywhere}
+#ppOv .mm-row:not(.pp-p) .mm-btns{display:flex;width:auto;gap:6px}#ppOv .mm-row:not(.pp-p) .mm-btns>*{flex:1;grid-column:auto;padding:8px 0!important;text-align:center}
+#ppOv .gx-row .mm-btns>*{flex:0 0 auto;min-width:56px}
 #ppOv{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;flex-direction:column}#ppOv[hidden]{display:none}#ppFoot[hidden]{display:none}
 .pp-p{cursor:pointer}.pp-p .mm-a{flex-direction:column;align-items:flex-start}.pp-av{flex:none;width:44px;height:44px;border-radius:22px;background:#2a3d33;display:grid;place-items:center;font-size:24px}.pp-av.big{width:52px;height:52px;font-size:28px}
 .pp-head{display:flex;align-items:center;gap:10px;margin:10px 0 2px}.pp-head>div:nth-child(2){flex:1}.pp-head b{font-size:18px}
