@@ -44,7 +44,8 @@ const ppSearch=pl=>"https://www.google.com/search?q="+encodeURIComponent(plain(p
 const ppStnMaps=h=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(h.name.replace(/\s*\(.*?\)/,"")+" railway station, UK");
 function ppHubURL(h){ const k=Object.keys(MM_STN).find(k=>k===h.name.toLowerCase()); if(k) return mmTrainline({stn:k});
   return h.crs?whNR({crs:h.crs}):"https://www.nationalrail.co.uk/journey-planner/"; }
-const ppTN=pl=>{ const m=String(pl.time||"").match(/(\d+)/); return m?+m[1]:1e9; };
+const ppTN=pl=>{ const s=String(pl.time||""), m=s.match(/(\d+(?:\.\d+)?)\s*(h(?:ou)?rs?|h\b)(?:\s*(\d+)\s*m)?|(\d+)\s*(?:[-–]\s*\d+\s*)?m(?:in)?/i);
+  if(!m){ const n=s.match(/(\d+)/); return n?+n[1]:1e9; } return m[1]?Math.round(+m[1]*60+(+m[3]||0)):+m[4]; };
 const ppPN=pl=>{ const m=String(pl.price||"").match(/£\s*(\d+(?:\.\d+)?)/); return m?+m[1]:night(pl)?(kindOf(pl)==="wild"?0:1e9):0; };
 
 /* ---------- Gemini round trip ---------- */
@@ -110,6 +111,7 @@ function ppPersonHTML(p){ const hubs=[...new Set(p.places.flatMap(x=>String(x.hu
   <div class="pp-head"><div class="pp-av big">${esc(p.emoji||"🙂")}</div><div><b>${esc(p.name)}${p.real?` <span class="small muted">(${esc(p.real)})</span>`:""}</b><div class="small">${esc(PT[p.travel]||p.travel)}</div></div><button class="mm-more" data-pp-a="editp" aria-label="Edit">✏️</button></div>
   ${p.howto?`<p class="small muted" style="margin:4px 0 8px">${esc(p.howto)}</p>`:""}
   <div class="pp-hubs">${p.hubs.map(h=>`<div class="pp-hub"><a class="btn" href="${esc(ppHubURL(h))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Nantwich → ${esc(h.name)}</a><a class="btn" href="${esc(ppStnMaps(h))}" target="_blank" rel="noopener" data-mm-go="maps" aria-label="${esc(h.name)} station on the map">📍</a></div>`).join("")||`<span class="small muted">No meeting station yet. Tap ✏️ to add one.</span>`}</div>
+  ${p.places.length>1?`<button class="wh-open" data-pp-a="wheel">🎡 Spin for somewhere to go with ${esc(p.name)}<small>Settings: type, hub, ${p.travel==="lift"?"drive":"travel"} time, price, which places</small></button>`:""}
   <div class="mm-tabs pp-tabs"><button data-pp-tab="places" class="${PTAB==="places"?"on":""}">📍 Places <small>${p.places.length}</small></button><button data-pp-tab="walks" class="${PTAB==="walks"?"on":""}">🥾 Walks together <small>${(p.walks||[]).length}</small></button></div>
   ${PTAB==="walks"?ppWalksHTML(p):`<div class="mm-tools"><label>Show${sel("ppKind",[["all","Everything"],["hike","🥾 Days out"],["night","⛺🌙 All overnights"],["camp","⛺ Campsites"],["wild","🌙 Wild camps"]],PKIND)}</label>${hubs.length>1?`<label>Hub${sel("ppHub",[["all","Any"],...hubs.map(h=>[h,h])],PHUB)}</label>`:""}<label>Sort${sel("ppSort",[["list","As listed"],["near",p.travel==="lift"?"Shortest drive":"Quickest"],["cheap","Cheapest stay"]],PSORT)}</label></div>
   <div class="mm-list">${L.map(x=>{ const k=kindOf(x);
@@ -181,7 +183,7 @@ document.addEventListener("click",e=>{ if(e.target.closest("[data-open-people-ai
   const kt=e.target.closest("[data-pp-kit]"); if(kt){ ppKitSheet(ppGet(PCUR),+kt.dataset.ppKit); return; }
   const ed=e.target.closest("[data-pp-ed]"); if(ed){ ppEditPlace(ppGet(PCUR),+ed.dataset.ppEd); return; }
   const a=e.target.closest("[data-pp-a]"); if(!a) return; const k=a.dataset.ppA, p=PCUR&&ppGet(PCUR);
-  if(k==="x") closePeople(); else if(k==="back"){ PCUR=null; ppRender(); } else if(k==="addp") ppEditPerson(null); else if(k==="ai") ppAI();
+  if(k==="x") closePeople(); else if(k==="back"){ PCUR=null; ppRender(); } else if(k==="wheel") openPWheel(); else if(k==="addp") ppEditPerson(null); else if(k==="ai") ppAI();
   else if(k==="editp"&&p) ppEditPerson(p); else if(k==="addpl"&&p) ppEditPlace(p,null);
   else if(k==="dl"&&p) ppDownload(p); else if(k==="imp"&&p) ppImport(p); });
 document.addEventListener("change",e=>{ if(e.target.id==="gxF"&&e.target.files.length){ gpxAdd(ppGet(PCUR),e.target.files); return; } const m={ppKind:v=>PKIND=v,ppHub:v=>PHUB=v,ppSort:v=>PSORT=v}[e.target.id]; if(m){ m(e.target.value); ppRender(); } });
@@ -384,14 +386,85 @@ function gpxEdit(p,id){ const w=(p.walks||[]).find(x=>x.id===id); if(!w) return;
     w.name=$("#gxN").value.trim()||w.name; w.date=$("#gxD").value; const to=ppGet($("#gxP").value);
     if(to&&to!==p){ p.walks.splice(p.walks.indexOf(w),1); (to.walks=to.walks||[]).push(w); } save(); d.close(); ppRender(); toast(to&&to!==p?`Moved to ${to.name}`:"Saved"); }); }
 
+/* ---------- 🎡 wheel of one person's places ---------- */
+const PW_DEF={kind:"any",hub:"all",maxMins:"",maxPrice:"",noRepeat:true,excl:[],hist:[]};
+const PWC=["#2f6b4f","#8a6d2f","#2f557a","#6b3f5f","#4f7a3a","#7a4a2f","#3a6b6b","#5a4f8a"];
+const pwS=p=>{ p.wheel=Object.assign({},PW_DEF,p.wheel||{}); return p.wheel; };
+function pwWhy(x,w){ if(w.excl.includes(x.name)) return "excluded";
+  const k=kindOf(x); if(w.kind==="night"?!night(x):w.kind!=="any"&&k!==w.kind) return PK[k][1].toLowerCase();
+  if(w.hub!=="all"&&!String(x.hub||"").includes(w.hub)) return "other hub";
+  if(w.maxMins!==""){ const t=ppTN(x); if(t<1e9&&t>+w.maxMins) return `${t} min`; }
+  if(w.maxPrice!==""&&night(x)){ const pr=ppPN(x); if(pr<1e9&&pr>+w.maxPrice) return `£${pr}`; }
+  return ""; }
+function pwPool(p){ const w=pwS(p), ok=p.places.filter(x=>!pwWhy(x,w)), rec=w.noRepeat?w.hist.slice(0,2):[]; const f=ok.filter(x=>!rec.includes(x.name)); return {pool:f.length>=2?f:ok,rec}; }
+let PWROT=0, PWSPIN=false, PWLAST=null;
+function pwDraw(pool){ const c=$("#pwCanvas"); if(!c) return; const dpr=devicePixelRatio||1, W=c.clientWidth||300; c.width=W*dpr; c.height=W*dpr; const g=c.getContext("2d"); g.scale(dpr,dpr);
+  const r=W/2-6, cx=W/2, n=pool.length; g.clearRect(0,0,W,W); if(!n){ g.fillStyle="#24352b"; g.beginPath(); g.arc(cx,cx,r,0,7); g.fill(); return; } const seg=2*Math.PI/n;
+  for(let i=0;i<n;i++){ const a0=PWROT+i*seg-Math.PI/2; g.beginPath(); g.moveTo(cx,cx); g.arc(cx,cx,r,a0,a0+seg); g.closePath(); g.fillStyle=PWC[(i%PWC.length===0&&i===n-1&&n>1)?2:i%PWC.length]; g.fill(); g.strokeStyle="#0b120e"; g.lineWidth=1.5; g.stroke();
+    const am=a0+seg/2, flip=Math.cos(am)<0; g.save(); g.translate(cx,cx); g.rotate(flip?am+Math.PI:am); g.textAlign=flip?"left":"right"; g.textBaseline="middle"; g.fillStyle="#fff";
+    g.font=`600 ${Math.max(9,Math.min(14,Math.floor(seg*r*0.5)))}px system-ui,sans-serif`; let t=PK[kindOf(pool[i])][0]+" "+plain(pool[i].name).replace(/\s*\(.*$/,""); while(g.measureText(t).width>r-34&&t.length>5) t=t.slice(0,-2)+"…"; g.fillText(t,flip?-(r-10):r-10,0); g.restore(); }
+  g.beginPath(); g.arc(cx,cx,r,0,7); g.lineWidth=4; g.strokeStyle="#d9e8dc"; g.stroke(); g.beginPath(); g.arc(cx,cx,22,0,7); g.fillStyle="#0e1611"; g.fill(); g.lineWidth=3; g.stroke();
+  g.font="20px system-ui"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(PCUR&&ppGet(PCUR)?.emoji||"🎡",cx,cx+1); }
+function pwSettings(p){ const w=pwS(p), hubs=[...new Set(p.places.flatMap(x=>String(x.hub||"").split("/").map(s=>s.trim()).filter(Boolean)))];
+  const sel=(id,o,v)=>`<select id="${id}">${o.map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v)?" selected":""}>${esc(b)}</option>`).join("")}</select>`;
+  return `<div class="wh-set">
+  <label>Type${sel("pwK",[["any","Anything"],["hike","🥾 Day out"],["night","⛺🌙 Any overnight"],["camp","⛺ Campsite"],["wild","🌙 Wild camp"]],w.kind)}</label>
+  ${hubs.length>1?`<label>Meeting at${sel("pwH",[["all","Any hub"],...hubs.map(h=>[h,h])],w.hub)}</label>`:""}
+  <label>${p.travel==="lift"?"Max drive":"Max travel"}${sel("pwT",[["","Any"],[15,"15 min"],[30,"30 min"],[45,"45 min"],[60,"1 hour"],[90,"1h 30m"]],w.maxMins)}</label>
+  <label>Max per night${sel("pwP",[["","Any"],[0,"Free only"],[10,"£10"],[15,"£15"],[20,"£20"],[25,"£25"]],w.maxPrice)}</label>
+  <label class="chk"><input type="checkbox" id="pwR"${w.noRepeat?" checked":""}> Skip my last 2 results</label>
+  <div class="small muted">Tap a place to take it off the wheel or put it back:</div>
+  <div class="wh-chips">${p.places.map(x=>{ const why=pwWhy(x,w); return `<button class="wh-chip${w.excl.includes(x.name)?" ex":why?" off":""}" data-pw-x="${esc(x.name)}">${esc(plain(x.name).replace(/\s*\(.*$/,""))}${why&&why!=="excluded"?`<small>${esc(why)}</small>`:""}</button>`; }).join("")}</div>
+  <button data-pw="reset" class="tog">Reset settings</button></div>`; }
+function pwRender(){ const d=$("#pwDlg"), p=ppGet(PCUR); if(!d||!d.open||!p) return; const {pool,rec}=pwPool(p), w=pwS(p);
+  $("#pwCount").textContent=!pool.length?"Nothing fits. Loosen the settings or add more places.":pool.length===1?"Only one place fits these settings.":`${pool.length} of ${p.places.length} places on the wheel${rec.length?` · skipping ${rec.map(n=>plain(n).replace(/\s*\(.*$/,"")).join(", ")}`:""}`;
+  $("#pwGo").disabled=!pool.length||PWSPIN; if(!PWSPIN) pwDraw(pool); $("#pwSet").innerHTML=pwSettings(p);
+  $("#pwHist").innerHTML=w.hist.length?`<b class="small">Recent</b> ${w.hist.slice(0,5).map(n=>`<span class="mmchip">${esc(plain(n).replace(/\s*\(.*$/,""))}</span>`).join(" ")}<button class="tog wh-clear" data-pw="clear">🧹 Clear</button>`:""; }
+function pwResult(p,x){ const i=p.places.indexOf(x), k=kindOf(x), hub=p.hubs.find(h=>String(x.hub||"").includes(h.name))||p.hubs[0];
+  return `<div class="wh-res"><div class="small muted">You and ${esc(p.name)} are going to…</div><b>${PK[k][0]} ${esc(x.name)}</b>
+  <span class="mmchips">${x.hub?`<span class="mmchip">🚉 ${esc(x.hub)}</span>`:""}${x.time&&x.time.length<=24?`<span class="mmchip t">${p.travel==="lift"?"🚗":"⏱"} ${esc(x.time)}</span>`:""}${x.price?`<span class="mmchip ${/£\s*0\b/.test(x.price)?"ok":"p"}">${/£\s*0\b/.test(x.price)?"Free":esc(x.price)}</span>`:""}</span>
+  ${x.time&&x.time.length>24?`<span class="pp-get">${p.travel==="lift"?"🚗":"🚆"} ${esc(x.time)}</span>`:""}${x.note?`<span class="small muted">${esc(x.note)}</span>`:""}
+  <div class="mm-sh-b">${hub?`<a class="btn pri" href="${esc(ppHubURL(hub))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Train to ${esc(hub.name)}</a>`:""}<a class="btn" href="${esc(ppMaps(p,x))}" target="_blank" rel="noopener" data-mm-go="maps">📍 Maps</a></div>
+  <div class="mm-sh-b"><a class="btn" href="${esc(ppSearch(x))}" target="_blank" rel="noopener" data-mm-go="things">🔎 Look it up</a><button data-pw-kit="${i}">🎒 Kit</button></div></div>`; }
+function openPWheel(){ const p=ppGet(PCUR); if(!p) return; let d=$("#pwDlg"); if(!d){ d=document.createElement("dialog"); d.id="pwDlg"; document.body.appendChild(d); }
+  d.innerHTML=`<div class="wh"><div class="sp-top"><b>🎡 Where with ${esc(p.name)}?</b><button data-pw="x" aria-label="Close">✕</button></div>
+  <div class="wh-wrap"><div class="wh-ptr" aria-hidden="true"></div><canvas id="pwCanvas" role="img" aria-label="Wheel of places"></canvas></div>
+  <div class="small muted wh-count" id="pwCount" aria-live="polite"></div><button class="pri wh-go" id="pwGo" data-pw="spin">Spin</button>
+  <div id="pwRes" aria-live="polite"></div><div id="pwHist" class="wh-hist"></div>
+  <details class="wh-det"${S.pwSetOpen?" open":""}><summary>⚙️ Settings for ${esc(p.name)}</summary><div id="pwSet"></div></details></div>`;
+  d.querySelector(".wh-det").ontoggle=e=>{ S.pwSetOpen=e.target.open; save(); };
+  PWLAST=null; d.showModal(); pwRender(); }
+function pwSpin(){ const p=ppGet(PCUR); if(PWSPIN||!p) return; const {pool}=pwPool(p); if(!pool.length) return; const w=pwS(p), n=pool.length, seg=2*Math.PI/n;
+  const R=()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32, k=Math.floor(R()*n), target=-(k*seg+seg/2)+(R()-.5)*seg*.6, cur=((PWROT%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches; let delta=((target-cur)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)+(reduce?1:5+Math.floor(R()*3))*2*Math.PI;
+  const st=PWROT, dur=reduce?500:4200, t0=performance.now(); PWSPIN=true; $("#pwGo").disabled=true; $("#pwRes").innerHTML="";
+  const step=now=>{ const q=Math.min(1,(now-t0)/dur); PWROT=st+delta*(1-Math.pow(1-q,4)); pwDraw(pool);
+    if(q<1) requestAnimationFrame(step); else { PWSPIN=false; const x=pool[k]; PWLAST=x; try{ navigator.vibrate&&navigator.vibrate([30,40,60]); }catch(e){}
+      w.hist=[x.name,...w.hist.filter(h=>h!==x.name)].slice(0,8); save(); $("#pwRes").innerHTML=pwResult(p,x); $("#pwGo").textContent="Spin again";
+      const keep=PWROT; pwRender(); PWROT=keep; pwDraw(pool); } };
+  requestAnimationFrame(step); }
+document.addEventListener("click",e=>{ const d=$("#pwDlg"); if(!d||!d.open||!d.contains(e.target)) return; const p=ppGet(PCUR); if(!p) return;
+  if(e.target.closest("[data-mm-go]")) return;
+  const kt=e.target.closest("[data-pw-kit]"); if(kt){ d.close(); ppKitSheet(p,+kt.dataset.pwKit); return; }
+  const x=e.target.closest("[data-pw-x]"); if(x){ const w=pwS(p), nm=x.dataset.pwX; w.excl=w.excl.includes(nm)?w.excl.filter(v=>v!==nm):[...w.excl,nm]; save(); pwRender(); return; }
+  const b=e.target.closest("[data-pw]"); if(!b) return; const k=b.dataset.pw, w=pwS(p);
+  if(k==="x") d.close(); else if(k==="spin") pwSpin();
+  else if(k==="clear"){ const old=w.hist; w.hist=[]; save(); pwRender(); toast("Recent cleared",()=>{ pwS(p).hist=old; save(); pwRender(); }); }
+  else if(k==="reset"){ p.wheel={...PW_DEF,hist:w.hist}; save(); pwRender(); } });
+document.addEventListener("change",e=>{ const m={pwK:"kind",pwH:"hub",pwT:"maxMins",pwP:"maxPrice",pwR:"noRepeat"}[e.target.id]; if(!m) return; const p=ppGet(PCUR); if(!p) return;
+  const w=pwS(p); w[m]=e.target.type==="checkbox"?e.target.checked:e.target.value; save(); pwRender(); });
+
 /* Trip-tab card, shown under the mind map card */
 const _mmCard=window.mmCardHTML;
 window.mmCardHTML=function(){ const ppl=PP();
   return (_mmCard?_mmCard():"")+`<div class="card mmcard"><div data-open-people role="button" class="mmcard-h"><div><h2 style="margin:0 0 2px">👥 Meet-ups</h2><span class="small muted">Places to go depending on who you're seeing</span></div><span class="mm-go">›</span></div>
   <div class="mmcard-q">${ppl.map(p=>`<button data-open-people="${esc(p.id)}">${esc(p.emoji||"🙂")} ${esc(p.name)} <small>${p.places.length}${(p.walks||[]).length?` · ${(p.walks||[]).reduce((a,w)=>a+w.km,0).toFixed(0)} km`:""}</small></button>`).join("")}<button data-open-people-ai>➕ Add</button></div></div>`; };
-Object.assign(window,{gpxParse,ppAIPrompt,ppMerge,ppFileFor,openPeople,closePeople,ppParse,ppPrompt,PP,PP_DEFAULT,ppKit,ppLoadout,ppParsePeople,ppAddPeople,PA_PROMPT,kindOf});
+Object.assign(window,{pwPool,pwWhy,openPWheel,ppTN,gpxParse,ppAIPrompt,ppMerge,ppFileFor,openPeople,closePeople,ppParse,ppPrompt,PP,PP_DEFAULT,ppKit,ppLoadout,ppParsePeople,ppAddPeople,PA_PROMPT,kindOf});
 
 const st=document.createElement("style"); st.textContent=`
+#pwDlg{width:100%;max-width:520px;height:100%;max-height:100%;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--text)}#pwDlg::backdrop{background:#000a}
+#pwDlg .wh-set>label:not(.chk){display:flex!important;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin:0}#pwDlg .wh-set select{width:auto;min-width:120px}
+#pwDlg .wh-res .mm-sh-b>*{flex:1}#ppOv .wh-open{margin:4px 0 10px}
 #ppOv .mm-row:not(.pp-p){flex-direction:column;align-items:stretch;gap:8px}
 #ppOv .mm-row .mm-a{min-width:0;width:100%;box-sizing:border-box}
 #ppOv .mm-row .mm-a b{overflow-wrap:anywhere}
