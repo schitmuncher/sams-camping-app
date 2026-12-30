@@ -145,6 +145,19 @@ Weights and ratings were checked against retailer and manufacturer listings (Nov
 
 ## Credits
 
+## Meet-ups
+
+The **👥 Meet-ups** card on the Trip tab keeps a list of places for each person you go out with, and how you get about once you're together. Each person has:
+- **How you travel:** they can drive (lift from the station), no car (public transport and walking), or walking from the station, plus notes.
+- **Where you meet:** stations, each with a train-search button from Nantwich (Trainline open return for mind-map stations, otherwise National Rail).
+- **Places:** 🥾 days out and ⛺ overnights with hub, drive or travel time, price per night and notes. Filter by type and hub, sort by shortest drive or cheapest stay. Tap a place for Google Maps (uses the postcode when there is one), 🔎 to search it, ⋯ to edit or delete.
+
+It starts with **Orange Peel (Will)** (lift from Shrewsbury or Wellington; 9 days out and 9 overnights from Sam's Gemini chat) and **Molly** (meet in Stockport, public transport and walking; empty, ready for Gemini). **➕ Add someone** adds more.
+
+**With Gemini:** in a person's page, **⬇️ For Gemini (.txt)** saves a prompt with how you travel, where you meet and the current list as two tables (Day Out, Overnight). Upload it to the Gemini camping notebook; it's asked to reply with a downloadable .txt in the same table format. **📂 Load Gemini's reply** reads the tables (from a file or pasted text, including the tables Gemini writes in chat) and replaces or adds to the list, with undo.
+
+The code is in `people.js` (loaded after the main script in `index.html`). The people and places are saved on the phone and go into backups.
+
 ## Nantwich-to-Anywhere mind map
 
 Tap the **🧭 Nantwich-to-Anywhere** card on the Trip tab. It's Sam's NotebookLM mind map: direct and one-change rail from Nantwich, canal and footpath corridors, the local bus and £3 Go-Too zone, the campsite directory, and the gear arsenal with the 7 modular setups and stealth pitch rules. Tap a branch to open it, or use Open all and search. The Trip-tab search also finds entries in the map.
