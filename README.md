@@ -165,6 +165,16 @@ It starts with **Orange Peel (Will)** (lift from Shrewsbury or Wellington; 9 day
 
 The code is in `people.js` (loaded after the main script in `index.html`). The people and places are saved on the phone and go into backups.
 
+## 🗺️ Map of all my places, 🎯 dart and HiiKER
+
+- **Map of all my places** (card on the Trip tab, or 🗺️ on each person's page): mind-map stations, campsites and places, every Meet-ups place and meeting station, saved spots, and GPX walks drawn as lines. Chips turn each layer on or off. Tap a pin for Trainline/National Rail, Google Maps, things to do, 🎒 kit and 🥾 HiiKER.
+- Places are found once with postcodes.io (if there's a postcode) or OpenStreetMap Nominatim, and remembered on the phone. Anything not found, or in the wrong spot, can be pinned by hand: 📌 then tap the map.
+- **🎯 Dart at a map**: both wheels (Random station and each person's wheel) have a Wheel / Dart switch. The same settings decide what's on the board. Every place has an equal chance, or tick **Real dart** and it lands anywhere, with the nearest place winning (so busy areas get hit more).
+- **HiiKER**: HiiKER has no links to a given spot, so:
+  - 🥾 HiiKER on a pin copies its coordinates and opens hiiker.app/map. Paste them into **Go to location**.
+  - ⬇️ GPX for HiiKER saves the pins on the map as waypoints, plus walks as tracks. In HiiKER: Home → upload arrow → Choose files. Waypoint-only files come in as a waypoint group.
+  - Walks recorded in HiiKER: Download → Export File → GPX, then add the file to a person's Walks tab. Each person's walks can be exported back to GPX too.
+
 ## Nantwich-to-Anywhere mind map
 
 Tap the **🧭 Nantwich-to-Anywhere** card on the Trip tab. It's Sam's NotebookLM mind map: direct and one-change rail from Nantwich, canal and footpath corridors, the local bus and £3 Go-Too zone, the campsite directory, and the gear arsenal with the 7 modular setups and stealth pitch rules. Tap a branch to open it, or use Open all and search. The Trip-tab search also finds entries in the map.

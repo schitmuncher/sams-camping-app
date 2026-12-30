@@ -111,6 +111,7 @@ function ppPersonHTML(p){ const hubs=[...new Set(p.places.flatMap(x=>String(x.hu
   <div class="pp-head"><div class="pp-av big">${esc(p.emoji||"🙂")}</div><div><b>${esc(p.name)}${p.real?` <span class="small muted">(${esc(p.real)})</span>`:""}</b><div class="small">${esc(PT[p.travel]||p.travel)}</div></div><button class="mm-more" data-pp-a="editp" aria-label="Edit">✏️</button></div>
   ${p.howto?`<p class="small muted" style="margin:4px 0 8px">${esc(p.howto)}</p>`:""}
   <div class="pp-hubs">${p.hubs.map(h=>`<div class="pp-hub"><a class="btn" href="${esc(ppHubURL(h))}" target="_blank" rel="noopener" data-mm-go="train">🚆 Nantwich → ${esc(h.name)}</a><a class="btn" href="${esc(ppStnMaps(h))}" target="_blank" rel="noopener" data-mm-go="maps" aria-label="${esc(h.name)} station on the map">📍</a></div>`).join("")||`<span class="small muted">No meeting station yet. Tap ✏️ to add one.</span>`}</div>
+  <button class="wh-open am-open" data-open-amap="${esc(p.id)}">🗺️ Map of ${esc(p.name)}'s places<small>Every place and walk pinned · throw a dart · GPX for HiiKER</small></button>
   ${p.places.length>1?`<button class="wh-open" data-pp-a="wheel">🎡 Spin for somewhere to go with ${esc(p.name)}<small>Settings: type, hub, ${p.travel==="lift"?"drive":"travel"} time, price, which places</small></button>`:""}
   <div class="mm-tabs pp-tabs"><button data-pp-tab="places" class="${PTAB==="places"?"on":""}">📍 Places <small>${p.places.length}</small></button><button data-pp-tab="walks" class="${PTAB==="walks"?"on":""}">🥾 Walks together <small>${(p.walks||[]).length}</small></button></div>
   ${PTAB==="walks"?ppWalksHTML(p):`<div class="mm-tools"><label>Show${sel("ppKind",[["all","Everything"],["hike","🥾 Days out"],["night","⛺🌙 All overnights"],["camp","⛺ Campsites"],["wild","🌙 Wild camps"]],PKIND)}</label>${hubs.length>1?`<label>Hub${sel("ppHub",[["all","Any"],...hubs.map(h=>[h,h])],PHUB)}</label>`:""}<label>Sort${sel("ppSort",[["list","As listed"],["near",p.travel==="lift"?"Shortest drive":"Quickest"],["cheap","Cheapest stay"]],PSORT)}</label></div>
@@ -370,6 +371,8 @@ function ppWalksHTML(p){ const W=(p.walks||[]).slice().sort((a,b)=>(b.date||"").
   return `${W.length?`<div class="gx-tot"><div><b>${W.length}</b><span>walk${W.length===1?"":"s"}</span></div><div><b>${tot.km.toFixed(1)}</b><span>km (${mi(tot.km)} mi)</span></div><div><b>${Math.round(tot.up).toLocaleString("en-GB")}</b><span>m climbed</span></div>${hi?`<div><b>${Math.round(hi.hi)}</b><span>m highest</span></div>`:""}</div>
   <div class="small muted" style="margin:4px 0 8px">${far?`Longest: ${esc(far.name)}, ${far.km.toFixed(1)} km.`:""}${hi?` Highest: ${esc(hi.name)} at ${Math.round(hi.hi)} m.`:""}${tot.dur?` About ${hm(tot.dur)} on your feet together.`:""}${tot.up>0?` That's ${tot.up>=1085?(tot.up/1085).toFixed(1)+"× the height of":Math.round(tot.up/1085*100)+"% of the height of"} Snowdon (1,085 m).`:""}</div>`:`<p class="small muted">Load GPX files of walks you've done with ${esc(p.name)} (from Strava, Komoot, OS Maps, AllTrails, Garmin, your phone's tracker…) to see how far and how high you've walked together.</p>`}
   <label class="btn mmfile pri" style="width:100%;box-sizing:border-box">📂 Add GPX files<input type="file" id="gxF" accept=".gpx,application/gpx+xml,application/xml,text/xml" multiple hidden></label>
+  <div class="small muted" style="margin:6px 0">Recorded it in HiiKER? Open the recording, tap Download → Export File → GPX, then add that file here.</div>
+  ${W.length?`<button class="tog" style="width:100%" data-am-gpx-walks="${esc(p.id)}">⬇️ These walks as GPX (import into HiiKER)</button>`:""}
   <div class="mm-list" style="margin-top:8px">${W.map(w=>`<div class="mm-row gx-row"><div class="mm-a"><b>🥾 ${esc(w.name)}</b><span class="small muted">${w.date?new Date(w.date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"No date in file"}</span>
     <span class="mmchips"><span class="mmchip t">${w.km.toFixed(1)} km · ${mi(w.km)} mi</span><span class="mmchip ok">↑ ${Math.round(w.up)} m</span>${w.hi!=null?`<span class="mmchip">▲ ${Math.round(w.hi)} m top</span>`:""}${w.dur?`<span class="mmchip">⏱ ${hm(w.dur)}</span>`:""}</span>${gpxSVG(w)}</div>
     <div class="mm-btns"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${w.tr[0][0]},${w.tr[0][1]}" target="_blank" rel="noopener" data-mm-go="maps" aria-label="Start on the map">📍</a><button data-gx-ed="${esc(w.id)}" aria-label="More">⋯</button></div></div>`).join("")}</div>`; }
@@ -419,7 +422,7 @@ function pwSettings(p){ const w=pwS(p), hubs=[...new Set(p.places.flatMap(x=>Str
 function pwRender(){ const d=$("#pwDlg"), p=ppGet(PCUR); if(!d||!d.open||!p) return; const {pool,rec}=pwPool(p), w=pwS(p);
   $("#pwCount").textContent=!pool.length?"Nothing fits. Loosen the settings or add more places.":pool.length===1?"Only one place fits these settings.":`${pool.length} of ${p.places.length} places on the wheel${rec.length?` · skipping ${rec.map(n=>plain(n).replace(/\s*\(.*$/,"")).join(", ")}`:""}`;
   $("#pwGo").disabled=!pool.length||PWSPIN; if(!PWSPIN) pwDraw(pool); $("#pwSet").innerHTML=pwSettings(p);
-  $("#pwHist").innerHTML=w.hist.length?`<b class="small">Recent</b> ${w.hist.slice(0,5).map(n=>`<span class="mmchip">${esc(plain(n).replace(/\s*\(.*$/,""))}</span>`).join(" ")}<button class="tog wh-clear" data-pw="clear">🧹 Clear</button>`:""; }
+  window.amPWRefresh&&window.amPWRefresh(); $("#pwHist").innerHTML=w.hist.length?`<b class="small">Recent</b> ${w.hist.slice(0,5).map(n=>`<span class="mmchip">${esc(plain(n).replace(/\s*\(.*$/,""))}</span>`).join(" ")}<button class="tog wh-clear" data-pw="clear">🧹 Clear</button>`:""; }
 function pwResult(p,x){ const i=p.places.indexOf(x), k=kindOf(x), hub=p.hubs.find(h=>String(x.hub||"").includes(h.name))||p.hubs[0];
   return `<div class="wh-res"><div class="small muted">You and ${esc(p.name)} are going to…</div><b>${PK[k][0]} ${esc(x.name)}</b>
   <span class="mmchips">${x.hub?`<span class="mmchip">🚉 ${esc(x.hub)}</span>`:""}${x.time&&x.time.length<=24?`<span class="mmchip t">${p.travel==="lift"?"🚗":"⏱"} ${esc(x.time)}</span>`:""}${x.price?`<span class="mmchip ${/£\s*0\b/.test(x.price)?"ok":"p"}">${/£\s*0\b/.test(x.price)?"Free":esc(x.price)}</span>`:""}</span>
@@ -433,7 +436,7 @@ function openPWheel(){ const p=ppGet(PCUR); if(!p) return; let d=$("#pwDlg"); if
   <div id="pwRes" aria-live="polite"></div><div id="pwHist" class="wh-hist"></div>
   <details class="wh-det"${S.pwSetOpen?" open":""}><summary>⚙️ Settings for ${esc(p.name)}</summary><div id="pwSet"></div></details></div>`;
   d.querySelector(".wh-det").ontoggle=e=>{ S.pwSetOpen=e.target.open; save(); };
-  PWLAST=null; d.showModal(); pwRender(); }
+  PWLAST=null; d.showModal(); pwRender(); window.amHookPW&&window.amHookPW(); }
 function pwSpin(){ const p=ppGet(PCUR); if(PWSPIN||!p) return; const {pool}=pwPool(p); if(!pool.length) return; const w=pwS(p), n=pool.length, seg=2*Math.PI/n;
   const R=()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32, k=Math.floor(R()*n), target=-(k*seg+seg/2)+(R()-.5)*seg*.6, cur=((PWROT%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches; let delta=((target-cur)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)+(reduce?1:5+Math.floor(R()*3))*2*Math.PI;
@@ -459,7 +462,7 @@ const _mmCard=window.mmCardHTML;
 window.mmCardHTML=function(){ const ppl=PP();
   return (_mmCard?_mmCard():"")+`<div class="card mmcard"><div data-open-people role="button" class="mmcard-h"><div><h2 style="margin:0 0 2px">👥 Meet-ups</h2><span class="small muted">Places to go depending on who you're seeing</span></div><span class="mm-go">›</span></div>
   <div class="mmcard-q">${ppl.map(p=>`<button data-open-people="${esc(p.id)}">${esc(p.emoji||"🙂")} ${esc(p.name)} <small>${p.places.length}${(p.walks||[]).length?` · ${(p.walks||[]).reduce((a,w)=>a+w.km,0).toFixed(0)} km`:""}</small></button>`).join("")}<button data-open-people-ai>➕ Add</button></div></div>`; };
-Object.assign(window,{pwPool,pwWhy,openPWheel,ppTN,gpxParse,ppAIPrompt,ppMerge,ppFileFor,openPeople,closePeople,ppParse,ppPrompt,PP,PP_DEFAULT,ppKit,ppLoadout,ppParsePeople,ppAddPeople,PA_PROMPT,kindOf});
+Object.assign(window,{pwRender,ppGet,ppCur:()=>PCUR,pwS,pwResult,ppKitSheet,plain,pcOf,PK,ppHubURL,ppSearch,ppMaps,pwPool,pwWhy,openPWheel,ppTN,gpxParse,ppAIPrompt,ppMerge,ppFileFor,openPeople,closePeople,ppParse,ppPrompt,PP,PP_DEFAULT,ppKit,ppLoadout,ppParsePeople,ppAddPeople,PA_PROMPT,kindOf});
 
 const st=document.createElement("style"); st.textContent=`
 #pwDlg{width:100%;max-width:520px;height:100%;max-height:100%;margin:0 auto;padding:0;border:0;background:var(--bg);color:var(--text)}#pwDlg::backdrop{background:#000a}
